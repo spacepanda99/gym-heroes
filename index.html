@@ -29,16 +29,22 @@ async function installHeroes(){
 header{background:#050e1d;text-align:center;padding-bottom:16px}.art,.boss,.battle,.tile{background-image:url(team.png);background-size:300%;aspect-ratio:512/630;background-repeat:no-repeat}.boss{background-position:100% 19%;aspect-ratio:3.7;box-shadow:inset 0 -40px 40px #050e1d}.battle{background-position:100% 22%;aspect-ratio:1}
 section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;background:#122846;border:1px solid #35608a;padding:12px;border-radius:7px;min-width:0;cursor:pointer}button,h2,strong{font-weight:950;font-style:italic;letter-spacing:-.5px}button:hover,.selected{border-color:#19ecff;background-color:#06496a;box-shadow:inset 0 0 12px #00ddff44}button:active{transform:scale(.97)}.row,nav{display:flex;gap:8px}.row>*,nav>*{flex:1}header .row{margin:0 14px}small,label{display:block;font:600 13px system-ui;color:#a6bed8;margin:6px 0}b,.selected{color:#56ecff}h2{margin:14px 0;font-size:26px}nav{margin-bottom:16px}nav button{padding:11px 3px}.gold{background:linear-gradient(#ffed37,#ffb300)!important;color:#100e04;border:1px solid #fff58a;font-size:21px;width:100%;margin:12px 0;box-shadow:0 3px #ae6200}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background-image:url(gear.png);background-size:665% auto;aspect-ratio:1.64;display:flex;align-items:end;justify-content:center;padding:0;border-color:#28cef9;overflow:hidden}.tile span{background:linear-gradient(transparent,#040f22 42%);padding:20px 0 6px;width:100%;font-size:18px}.plain{background:none;border:none;color:#7feaff}.box,article{padding:13px;background:#102440;border-left:3px solid #12daf6;margin:10px 0}input,select{width:100%;margin-top:5px}progress{width:100%;accent-color:#00dafa}#clock{margin:24px auto;width:235px;height:235px;border-radius:50%;border:8px solid cyan;box-shadow:0 0 30px #04cffa55;display:grid;place-items:center;font:bold italic 62px system-ui}.center{text-align:center}#error{color:orange}article{overflow-wrap:anywhere}dialog{background:#112442;color:white;border:1px solid cyan;width:min(400px,95%)}dialog::backdrop{background:#000b}
 @media(max-width:740px){main{display:block;max-width:510px}section{padding:12px}.compact header{display:none}.art{max-height:365px;max-width:297px;margin:auto}header{padding-bottom:0}.boss{aspect-ratio:5}.tile span{font-size:16px}}
+.routineRow{display:flex;gap:10px;align-items:center;text-align:left}.routineArt{flex:0 0 92px}.routineArt.big{max-width:180px;margin:auto}.routineName,#findGear{width:100%}.gearGroup[hidden]{display:none}.stationCard button{margin-top:auto;width:100%;font-size:15px;padding:10px 4px}.nextUp strong,.nextUp b{display:block}
 </style>
+<style>#music{border:1px solid #35608a;border-radius:10px;padding:10px;margin-bottom:12px}#music summary{cursor:pointer;font-weight:900;font-style:italic}#music form{display:grid;gap:8px;margin-top:10px}#playlists .row{margin-top:8px}#playlists .remove{flex:0 0 52px}#spotify{width:100%;border:0;border-radius:12px;margin-top:10px}#spotify[hidden]{display:none}#openSpotify{color:#56ecff}#musicError{color:#ffad91}</style>
+<style>main section{overflow:clip}body{grid-template-columns:minmax(0,1fr)}main{min-width:0;justify-self:center}#panel{min-width:0}.flowBar{position:sticky;top:0;z-index:3;background:#091629;border-bottom:1px solid #35608a;padding:8px 0}#flow{overflow-x:auto}#flow ol{display:flex;list-style:none;margin:0;padding:0 0 6px}#flow li{flex:0 0 118px;position:relative;margin-right:22px;border:1px solid cyan;border-radius:9px;padding:7px;text-align:center;background:#122846;font-size:13px}#flow li:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;translate:0 -50%;color:#56ecff;font-size:18px}#flow li b,#flow li span,#flow li time{display:block}#flow li time{color:#ffdf31;font-weight:900}.flowFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.flowFoot button{padding:8px 12px}.addTime{display:flex;gap:6px;width:100%;margin:8px 0}.addTime label{flex:1;min-width:0;margin:0}.addTime input{width:100%;padding:8px 4px;text-align:center}</style>
 <main><div id="quickBar">
 <div id="players"></div>
 <button id="pairHome" onclick="pairHomeAction()">Pair phones</button>
 <button id="gpsHome" onclick="openGps()">📍 GPS<small id="gpsSummary">Off</small></button>
-</div><header><div class="art"></div><button class="plain" onclick="invite()">⚡ Connect partner</button><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Planet Fitness • Coos Bay, OR</small></header>
-<section><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
+</div><header><div class="art"></div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Planet Fitness • Coos Bay, OR</small></header>
+<section><details id="music"><summary>🎵 Music</summary>
+<div id="playlists"></div>
+<iframe id="spotify" title="Spotify player" hidden height="352" allow="autoplay; encrypted-media; clipboard-write"></iframe>
+<a id="openSpotify" target="_blank" rel="noopener" hidden>Open in Spotify for full songs ↗</a>
+<form onsubmit="event.preventDefault();addPlaylist(this)"><input name="link" aria-label="Spotify playlist link" placeholder="Paste a Spotify playlist link" autocomplete="off"><input name="playlist" aria-label="Playlist name" placeholder="Name it (optional)" maxlength="40" autocomplete="off"><button>Add playlist</button></form>
+<div role="alert" id="musicError"></div></details><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
 <dialog><h2>Invite your partner</h2>Send this private link to your partner. Anyone with it can view and control both profiles.<input readonly id="link"><button class="gold" onclick="copyLink(this)">Copy link</button><button onclick="this.closest('dialog').close()">Close</button></dialog>
-<dialog id="heroInfo"><h2 id="heroSummary"></h2><form method="dialog"><button>Done</button></form></dialog>
-<dialog id="rename"><form onsubmit="saveName(event)"><label>Routine name<input id="routineInput" maxlength="40" required pattern=".*\S.*" placeholder="Morning workout"></label><button class="gold">Save name</button><button type="button" onclick="document.getElementById('rename').close()">Cancel</button></form></dialog>
 <dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
  <strong>⚡ THE AWESOME SQUAD</strong>
  <h2 id="pickTitle">Choose your hero</h2>
@@ -55,6 +61,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 #heroPick .fighter{max-width:100%;margin-bottom:10px;border:0}
 #heroPick p{color:#bacde4;font-size:14px;margin:22px auto 0;max-width:340px}
 </style>
+<dialog id="heroInfo"><h2 id="heroSummary"></h2><form method="dialog"><button>Done</button></form></dialog>
 <style>
 #gpsHome{display:flex;align-items:center;justify-content:space-between;gap:10px;width:94%;margin:12px auto 0;border:1px solid #42e6ff;background:linear-gradient(115deg,#133d61,#09203a);text-align:left}
 #gpsHome small{margin:0;color:#8ff1ff;text-align:right}
@@ -75,34 +82,31 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 </dialog>
 <dialog id="pairBox">
 <h2>Pair phones</h2>
-<p id="pairHelp"></p>
-<strong hidden id="pairCode"></strong>
-<form id="joinForm" onsubmit="event.preventDefault();joinWithCode()">
-<label>Mike’s 10-digit code<input id="joinCode" type="text" inputmode="numeric" autocomplete="off" placeholder="00000 00000" required></label>
-<button class="gold" id="joinButton">Pair with Mike</button></form>
-<div role="alert" id="pairError"></div>
 <div class="presence" role="status"></div>
-<small id="pairHint"></small>
-<button id="pairAction" onclick="generateCode()">Generate code</button>
-<form method="dialog"><button class="plain">Done</button></form>
-<details><summary>Privacy &amp; unpair</summary>
-<small>Keep your code private. PeerJS helps connect your phones and can see IP addresses. Only presence and check-in status are shared.</small>
-<button hidden id="disconnect" onclick="disconnectPair()">Unpair</button></details>
+<div id="pairSetup">
+<div id="myCode"><small>This phone’s code</small><strong id="pairCode"></strong><small>Type it on the other phone, or type theirs below.</small></div>
+<form id="joinForm" onsubmit="event.preventDefault();joinWithCode()">
+<input id="joinCode" type="text" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="Other phone’s code" placeholder="Their code">
+<button class="gold">Pair</button></form>
+<div role="alert" id="pairError"></div>
+</div>
+<small>Keep both apps open while pairing. PeerJS connects the phones and can see IP addresses.</small>
+<form method="dialog"><button class="gold" autofocus>Done</button></form>
+<button class="plain" hidden id="disconnect" onclick="disconnectPair()">Unpair</button>
 </dialog>
 <style>
 #pairHome{width:94%;margin:12px auto 0;display:block}
-#pairCode,#joinCode{font:900 clamp(21px,6vw,32px) monospace;text-align:center;letter-spacing:1px;color:#ffdf31}
+#pairCode,#joinCode{width:100%;font:900 clamp(21px,6vw,32px) monospace;text-align:center;letter-spacing:1px;color:#ffdf31}
 #pairCode{display:block;padding:14px 0;background:#071427;border-radius:8px}
-#pairBox{text-align:center}#pairBox summary{font-size:13px;color:#a6bed8;cursor:pointer}
+#pairBox{text-align:center;width:min(92vw,420px)}#joinForm{margin-top:10px}
 #pairError{color:#ffad91}#pairBox button{margin-top:10px}
 </style>
 <style>
 #pairBox [hidden]{display:none!important}
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
-.presence[data-live=together]{color:#ffe06e;border-color:gold;background:#483008;box-shadow:0 0 16px #ffd00044}
 </style>
-<script src="/peer.js"></script><script src="/presence.js"></script><script src="/art.js"></script><script src="/equipment.js"></script><script type="module">import * as game from "./game.mjs"; Object.assign(window,game);boot()</script><script>
+<script src="/peer.js"></script><script src="/presence.js"></script><script src="/art.js"></script><script src="/equipment.js"></script><script src="/routines.js"></script><script src="/music.js"></script><script type="module">import * as game from "./game.mjs"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.room||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -127,7 +131,7 @@ function pick(j){
  const chosen=localStorage.getItem(deviceHero)
  i=chosen==='0'||chosen==='1'?Number(chosen):j
  localStorage.setItem(deviceHero,String(i))
- $('#heroPick').close();startSquad()
+ $('#heroPick').close();pulse();locateGym()
  sync()
 }
 async function sync(op='read',extra={}){
@@ -142,9 +146,10 @@ async function sync(op='read',extra={}){
  s=await r.json();offset=s.now-Date.now()
  $('#error').textContent=''
  if(old&&!s.active[i]){result=s.log.find(l=>l.id===old.id);page=result?'reward':'Workout'}
+ trackRun()
  if(s.active[i]){page='timer';rest=0;$('#rest')?.remove()}
  const stamp=JSON.stringify([s.active,s.log.length,s.heroes,s.message,s.hq,day(s.now)])
- if(previousPage!==page||(op!="read"&&op!="five")||(stamp!==last&&!["setup","Body"].includes(page)))render()
+ if(previousPage!==page||(op!="read"&&op!="five"&&op!=="routines")||(stamp!==last&&!["setup","Body","edit","add"].includes(page)))render()
  if(previousPage!==page)scrollTo(0,0)
  last=stamp
  if(!old&&s.active[i]&&(op==="start"||op==="join"))stationIntro(s.active[i])
@@ -152,15 +157,16 @@ async function sync(op='read',extra={}){
  }catch(e){$('#error').textContent='Connection lost. Reconnecting… Check your timer before retrying.';console.error(e)}
  finally{busy=false}
 }
-function join(){sync("join")}
+function join(){setRun(null);sync("join")}
 function start(e){
  e.preventDefault()
  const f=new FormData(e.target),name=(f.get('exercise')||f.get('custom')).trim()
  if(+f.get('minutes')*60+Number(f.get('seconds'))>7200)return alert("Maximum 120 minutes");if(+f.get('minutes')*60+Number(f.get('seconds'))<5)return alert('Choose at least 5 seconds')
  if(!name)return alert('Enter an exercise')
+ setRun(null)
  sync('start',{name,seconds:Math.round(+f.get('minutes')*60)+Number(f.get('seconds')),notes:['lb','sets','reps','mi'].filter(k=>f.get(k)).map(k=>f.get(k)+' '+k).join(' · ')})
 }
-let voice=localStorage.voice==='true',sound=localStorage.sound!=='false',audio,rest=0,toastTimer,notice=0,prevSec,recents=[],plan=[],guide=0
+let voice=localStorage.voice==='true',sound=localStorage.sound!=='false',audio,rest=0,toastTimer,notice=0,prevSec,recents=[],run=null,guide=0
 const ranks=['Rookie','Trained Fighter','Energy Awakening','Elite Warrior','Supercharged','Ascended Hero','Legendary','God Mode']
 const tiers=[1,5,10,20,30,50,75,100]
 const btn=(text,action,cls='')=>`<button class="${cls}" onclick="${action}">${text}</button>`
@@ -176,8 +182,8 @@ function readyForUpdate(remote,local,screen,active,queued,resting){
    ['Workout','Log','Quests','Dashboard','HQ','More','Shop','Studio','Routines'].includes(screen)
 }
 function applyRelease(){
- if(refreshing||!s||document.hidden||document.querySelector('dialog[open], .scene')||!navigator.onLine)return
- if(!readyForUpdate(s.release,installedRelease,page,s.active[i],plan.length,rest))return
+ if(refreshing||!s||document.hidden||document.querySelector('dialog[open], .scene, #music[open]')||!navigator.onLine)return
+ if(!readyForUpdate(s.release,installedRelease,page,s.active[i],run&&run.pos<run.items.length?1:0,rest))return
  // Avoid repeated refreshes during a partial rollout.
  const lastAttempt=Number(sessionStorage.gymUpdate||0)
  if(Date.now()-lastAttempt<60000)return
@@ -185,15 +191,8 @@ function applyRelease(){
  refreshing=true
  location.reload()
 }
-function startSquad(){
- const repairing=sessionStorage.gymRepairPending==='1'
- if(repairing){
-  delete sessionStorage.gymRepairPending
-  pairHomeAction()
- }
- startPresence()
-}
-function boot(){if(i!==null)startSquad()
+function boot(){run=loadRun()
+ if(i!==null){pulse();locateGym()}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
  document.addEventListener('click',()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}})
@@ -202,7 +201,7 @@ function boot(){if(i!==null)startSquad()
  if('launchQueue' in window && window.launchQueue.setConsumer)window.launchQueue.setConsumer(()=>sync())
  sync();setInterval(()=>sync(),1800)
  setInterval(()=>{
- tick()
+ tick();routineTick()
  if(s?.active[i]){
  let sec=Math.ceil(remaining(s.active[i])/1000)
  if(sec!==prevSec&&[3,2,1,30,10].includes(sec))cue(String(sec))
@@ -273,30 +272,13 @@ function repeatStation(index){
  chooseStation(library[group].indexOf(l.name))
  const f=$('#stationForm');f.custom.value=l.name;fill(f,l)
 }
-function saved(op,index){sync(op,{ref:recents[index].id})}
+function bars(label,v,m){return `<article>${v>=m?'🏆 ':''}${label} · ${v} / ${m}<progress value="${v}" max="${m}"></progress></article>`}
 function heroDetails(j){
- if(j!==i){showPresence();$('#pairBox').showModal();return}
+ if(j!==i){pairHomeAction();return}
  const st=stats(s,i,s.now)
  $('#heroSummary').textContent=names[i]+' · Level '+st.lv+' · '+st.xp+' XP'
  $('#heroInfo').showModal()
 }
-function routineName(){return localStorage.getItem('gym:routine:'+key+':'+i)||'My routine'}
-function editRoutine(){
- $('#routineInput').value=routineName()
- $('#rename').showModal()
- $('#routineInput').select()
-}
-function saveName(e){
- e.preventDefault()
- const value=$('#routineInput').value.trim()
- if(!value)return
- localStorage.setItem('gym:routine:'+key+':'+i,value)
- $('#rename').close()
- render()
-}
-function runPlan(){plan=s.heroes[i].routines.map(id=>recents.find(l=>l.id===id)).filter(Boolean);advance()}
-function advance(){rest=0;$('#rest')?.remove();let l=plan.shift();if(l)sync('start',{name:l.name,notes:l.notes,seconds:l.seconds});else go('Workout')}
-function bars(label,v,m){return `<article>${v>=m?'🏆 ':''}${label} · ${v} / ${m}<progress value="${v}" max="${m}"></progress></article>`}
 function render(){
 
  const a=s.active[i],partner=s.active[1-i],{log,xp,stage,hp,lv,p,energy,missions,coins}=stats(s,i,s.now),level=j=>stats(s,j,s.now).lv
@@ -309,16 +291,16 @@ function render(){
  $('.art').className='art '+p.wear.map(n=>'item'+n).join(' ')
  $('.art').innerHTML='<div class="spark"></div>'+[2,4,6].filter(wearing).map(n=>'<em>'+['⚔️','🦊','💪'][[2,4,6].indexOf(n)]+'</em>').join('')
  $('.art').style.setProperty('--glow',wearing(1)?'#ff6740':wearing(0)?'cyan':['transparent','#7fe','#39f','#d9f','#fa3','#f57','#fff','gold'][rank])
- $('main').className=['setup','timer','reward'].includes(page)?'compact':''
+ $('main').className=['setup','timer','reward','add'].includes(page)?'compact':''
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
- let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
- if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Invite partner</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
- else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
+ let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
+ if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button><button class="plain" onclick="if(confirm('Discard this station?')){setRun(null);sync('cancel')}">Discard</button></div>`
+ else if(page==='Workout')html+=resumeCard()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
  else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="30" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
  const hit=result
- html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${btn(plan.length?'Next · '+esc(plan[0].name):'Next station','advance()','gold')}${btn('Rest 60s','beginRest(60)')} ${btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"plan=[];go('Log')")}</p></div>`
+ html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${run?afterStation():btn('Next station',"go('Workout')",'gold')+btn('Rest 60s','beginRest(60)')+' '+btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"setRun(null);go('Log')")}</p></div>`
  html+=btn('Replay attack','attack(result,s.heroes[i].wear.includes(7))','plain')
  if(Math.floor((xp-hit.xp)/200)<lv-1)html+='<article>Level up! '+names[i]+' • LV '+lv+(lv===5?' • Champion armor unlocked!':'')+'</article>'
  if(hit.id!==played){played=hit.id;attack(hit,wearing(7));cue(hit.team?'Double impact!':'Station complete')}
@@ -338,19 +320,20 @@ function render(){
  }
  else if(page==='Shop')html+='<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
  else if(page==='Studio')html+=showcase()
- else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Routines','Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Connect partner','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
+ else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Share squad link','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
  else if(page==='Body')html=html+bodyPanel()
  else if(page==='Dashboard')html+=dashboard(log)
+ else if(page==='Routines')html+=routinesView()
+ else if(page==='edit')html+=editView()
+ else if(page==='add')html+=addView()
  else {
- const routine=page==='Routines'
- html+=routine?btn(esc(routineName())+' ✎','editRoutine()','editName')+'<small>Save stations from Log in the order you want to train.</small>'+(p.routines.length?btn('Start routine','runPlan()','gold'):''):'<h2>'+names[i]+' · '+xp+' XP</h2>'+btn('Routine · '+esc(routineName()),"go('Routines')")+btn('Dashboard',"go('Dashboard')")
- html+=(routine?p.routines.map(id=>log.find(l=>l.id===id)).filter(Boolean):log).map(l=>{
- const j=log.indexOf(l),has=p.routines.includes(l.id)
- return `<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b><p>${btn('Repeat','repeatStation('+j+')')} ${btn(has?'Remove from routine':'Save to routine',"saved('"+(has?'remove':'save')+"',"+j+")")}</p></article>`
+ html+='<h2>'+names[i]+' · '+xp+' XP</h2>'+btn('Dashboard',"go('Dashboard')")
+ html+=log.map((l,j)=>{
+ return `<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b><p>${btn('Repeat','repeatStation('+j+')')}</p></article>`
  }).join('')||'Finish a station to record your first workout.'
  }
- if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('☷ '+esc(routineName()),"go('Routines')",'plain')
- panel.innerHTML=html;if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
+ if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('Create routine','createRoutine()','plain')
+ panel.innerHTML=html;showFlow();if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
 
  if(page==='Body')loadPhotos()
  tick()
@@ -461,7 +444,7 @@ if(i===null){
 </script>
 <div id="toast" hidden></div>
 <style>
-nav{gap:4px;margin-top:14px}nav button{font-size:14px}header{align-self:start;position:sticky;top:0}body{align-items:start;padding:3vh 0}section{overflow:hidden}main{align-items:start}section svg{max-width:100%;min-width:0;display:block}#illustration svg{width:48%;max-height:158px}.encounter svg{max-height:160px;margin:auto}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calendar span{text-align:center;padding:7px;background-color:#142742}.calendar .selected{background:#05708c}.art{position:relative;overflow:hidden}.spark{position:absolute;inset:0;box-shadow:inset 0 0 38px var(--glow,cyan);animation:pulse 2s infinite alternate}.art em{font-size:35px;position:relative;top:64%;filter:drop-shadow(0 0 6px cyan)}.item3{filter:hue-rotate(16deg) saturate(.7)}.item5{background-blend-mode:screen;background-color:#501722}
+nav{gap:4px;margin-top:14px;flex-wrap:wrap}nav button{font-size:14px}header{align-self:start;position:sticky;top:0}body{align-items:start;padding:3vh 0}section{overflow:hidden}main{align-items:start}section svg{max-width:100%;min-width:0;display:block}#illustration svg{width:48%;max-height:158px}.encounter svg{max-height:160px;margin:auto}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calendar span{text-align:center;padding:7px;background-color:#142742}.calendar .selected{background:#05708c}.art{position:relative;overflow:hidden}.spark{position:absolute;inset:0;box-shadow:inset 0 0 38px var(--glow,cyan);animation:pulse 2s infinite alternate}.art em{font-size:35px;position:relative;top:64%;filter:drop-shadow(0 0 6px cyan)}.item3{filter:hue-rotate(16deg) saturate(.7)}.item5{background-blend-mode:screen;background-color:#501722}
 #rest,#toast{position:fixed;bottom:12px;right:12px;background:#ffdc32;color:#101932;padding:12px;z-index:10}#toast{bottom:78px}.scene{position:fixed;inset:0;z-index:12;display:grid;place-items:center;background:radial-gradient(#0e628d,#030716 70%);text-align:center;cursor:pointer;overflow:hidden}.scene>div{width:min(90vw,60vh);animation:enter .4s ease-out}.scene h2{color:gold;font-size:clamp(24px,5vw,56px);text-shadow:2px 4px #c03219;animation:pulse .4s infinite alternate}.scene i{position:absolute;top:45%;left:0;width:54%;height:15px;box-shadow:0 0 20px 12px cyan;background:white;transform-origin:right;animation:hit .8s ease-in-out infinite;rotate:-28deg}.scene .dual{left:46%;transform-origin:left;rotate:28deg;box-shadow:0 0 20px 12px coral}
 @keyframes hit{from{transform:scaleX(0)}to{transform:scaleX(1.2)}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes enter{from{opacity:0;transform:translateY(30px)}}@media(max-width:740px){body{padding:0}header{position:relative}.encounter svg{max-height:100px}nav button{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -528,11 +511,10 @@ nav{gap:4px;margin-top:14px}nav button{font-size:14px}header{align-self:start;po
 #findGear{position:sticky;top:6px;z-index:2;background:#112746;box-shadow:0 3px 10px #020b1c}
 #stationForm [hidden]{display:none}
 </style>
-
 <style>
 #quickBar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.07fr 1.32fr 1fr;gap:5px;padding:6px;background:#061324;border-bottom:1px solid #236889}
 #quickBar #players{display:contents}
-#quickBar button{display:block;min-width:0;width:100%;height:48px;padding:2px;margin:0;border-radius:7px;text-align:center;font-size:clamp(12px,3.6vw,16px);line-height:1.12}
+#quickBar #pairHome{display:block;margin:0;width:100%}#quickBar button{display:block;min-width:0;width:100%;height:48px;padding:2px;margin:0;border-radius:7px;text-align:center;font-size:clamp(12px,3.6vw,16px);line-height:1.12}
 #quickBar button small{display:block;text-align:center;font-size:clamp(10px,2.7vw,12px);letter-spacing:0;line-height:1.1;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quickBar #pairHome{background:#ffda24;color:#081832;border:0}
 #quickBar #pairHome[data-live=online]{background:#56f5bf}

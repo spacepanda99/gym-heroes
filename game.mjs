@@ -36,6 +36,11 @@ function update(s,b,now){
  s.active[j]=null
  }
  for(const [j,a] of s.active.entries())if(a?.start&&now-a.start+a.elapsed>=a.seconds*1000)finish(j)
+ // Stations saved with the old "Save to routine" button become the first routine.
+ for(const [j,h] of s.heroes.entries()){
+ const saved=(h.routines||[]).map(id=>s.log.find(l=>l.id===id&&l.i===j)).filter(Boolean)
+ if(!h.lists&&saved.length)h.lists=[{id:'saved',name:'My routine',items:saved.map(l=>({name:l.name,seconds:l.seconds}))}]
+ }
  const a=s.active[i],other=s.active[1-i],st=stats(s,i,now),{p,coins,missions}=st,n=b.n
  if(op==='join'&&!a&&other?.start)s.active[i]={name:other.name,notes:'',seconds:Math.max(1,Math.ceil((other.seconds*1000-other.elapsed-now+other.start)/1000)),start:now,elapsed:0,i,id:crypto.randomUUID()}
  if(op==='start'&&!a&&typeof name==='string'&&name.trim()&&name.length<=100&&typeof notes==='string'&&notes.length<=200&&Number.isInteger(seconds)&&seconds>=5&&seconds<=7200)
@@ -62,8 +67,11 @@ function update(s,b,now){
  if(op==='wear'&&p.items.includes(n))p.wear=p.wear.includes(n)?p.wear.filter(k=>k!==n):[...p.wear.filter(k=>n>1||k>1),n]
  if(op==='upgrade'&&n<5&&s.hq[n]<5&&coins>=100){p.gold-=100;s.hq[n]++}
  }
- if(op==='save'&&st.log.some(l=>l.id===b.ref)&&!p.routines.includes(b.ref))p.routines.push(b.ref)
- if(op==='remove')p.routines=p.routines.filter(k=>k!==b.ref)
+ if(op==='routines'){
+ const ok=Array.isArray(b.lists)&&b.lists.length<=20&&b.lists.every(r=>typeof r.id==='string'&&/^[a-z0-9]{1,20}$/.test(r.id)&&typeof r.name==='string'&&r.name.length<=60&&Array.isArray(r.items)&&r.items.length<=50&&r.items.every(x=>typeof x.name==='string'&&x.name.length<=100&&Number.isInteger(x.seconds)&&x.seconds>=5&&x.seconds<=7200))
+ if(!ok)throw Error()
+ p.lists=b.lists.map(r=>({id:r.id,name:r.name,items:r.items.map(x=>({name:x.name,seconds:x.seconds}))}))
+ }
  return s
 }
 export {update,stats,kind,day,bosses,shop}
