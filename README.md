@@ -13,3 +13,6 @@ Finish a station for 20 gold and 1 XP per started 15 seconds. Overlap the same e
 ## Limits
 
 Stay online. Keep the app open for timers, high fives, challenges, sound and speech. The server reconciles expired stations on the next request. Check-ins and progress photos are device-local IndexedDB records shared by anyone with that browser profile. Audio and installation depend on browser support. The database stores each squad as one record. Long histories will eventually need pagination and separate rows.
+
+## GitHub Pages
+Run `node pages.mjs` after edits and commit docs/ with the changes. Publish main /docs via Settings → Pages. The static website may be public even if the repo is private. It includes the character art and names. No workout files are included. Browser-local saves are separate from the hosted Worker. Use More → Export log and restore to an empty local squad for completed stations. Two tabs in one browser profile can share a battle. Cross-phone sync needs a backend.

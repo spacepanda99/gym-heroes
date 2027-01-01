@@ -1,0 +1,295 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="./heroes.png">
+<link rel="manifest" crossorigin="use-credentials" href="./manifest.webmanifest"><meta name="theme-color" content="#081832">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script>
+let installEvent
+window.addEventListener('beforeinstallprompt', event=>{
+ event.preventDefault()
+ installEvent=event
+})
+window.addEventListener('appinstalled',()=>{
+ installEvent=null
+ document.getElementById('install').hidden=true
+ document.getElementById('tips').close()
+})
+async function installHeroes(){
+ const prompt=installEvent
+ if(!prompt)return document.getElementById('tips').showModal()
+ installEvent=null
+ try{await prompt.prompt()}catch{document.getElementById('tips').showModal()}
+}
+</script>
+<style>@media(display-mode:standalone){#install{display:none}}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Heroes • The Awesome Squad</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#163967,#060c1d 70%);min-height:100vh;color:white;font:16px system-ui;display:grid;place-items:center}main{width:min(100%,1020px);display:grid;grid-template-columns:1fr 1.15fr;background:#091629;border:1px solid #255076;box-shadow:0 24px 90px #0009}
+header{background:#050e1d;text-align:center;padding-bottom:16px}.art,.boss,.battle,.tile{background-image:url(team.png);background-size:300%;aspect-ratio:512/630;background-repeat:no-repeat}.boss{background-position:100% 19%;aspect-ratio:3.7;box-shadow:inset 0 -40px 40px #050e1d}.battle{background-position:100% 22%;aspect-ratio:1}
+section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;background:#122846;border:1px solid #35608a;padding:12px;border-radius:7px;min-width:0;cursor:pointer}button,h2,strong{font-weight:950;font-style:italic;letter-spacing:-.5px}button:hover,.selected{border-color:#19ecff;background-color:#06496a;box-shadow:inset 0 0 12px #00ddff44}button:active{transform:scale(.97)}.row,nav{display:flex;gap:8px}.row>*,nav>*{flex:1}header .row{margin:0 14px}small,label{display:block;font:600 13px system-ui;color:#a6bed8;margin:6px 0}b,.selected{color:#56ecff}h2{margin:14px 0;font-size:26px}nav{margin-bottom:16px}nav button{padding:11px 3px}.gold{background:linear-gradient(#ffed37,#ffb300)!important;color:#100e04;border:1px solid #fff58a;font-size:21px;width:100%;margin:12px 0;box-shadow:0 3px #ae6200}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background-image:url(gear.png);background-size:665% auto;aspect-ratio:1.64;display:flex;align-items:end;justify-content:center;padding:0;border-color:#28cef9;overflow:hidden}.tile span{background:linear-gradient(transparent,#040f22 42%);padding:20px 0 6px;width:100%;font-size:18px}.plain{background:none;border:none;color:#7feaff}.box,article{padding:13px;background:#102440;border-left:3px solid #12daf6;margin:10px 0}input,select{width:100%;margin-top:5px}progress{width:100%;accent-color:#00dafa}#clock{margin:24px auto;width:235px;height:235px;border-radius:50%;border:8px solid cyan;box-shadow:0 0 30px #04cffa55;display:grid;place-items:center;font:bold italic 62px system-ui}.center{text-align:center}#error{color:orange}article{overflow-wrap:anywhere}dialog{background:#112442;color:white;border:1px solid cyan;width:min(400px,95%)}dialog::backdrop{background:#000b}
+@media(max-width:740px){main{display:block;max-width:510px}section{padding:12px}.compact header{display:none}.art{max-height:365px;max-width:297px;margin:auto}header{padding-bottom:0}.boss{aspect-ratio:5}.tile span{font-size:16px}}
+</style>
+<main><header><div class="art"></div><div class="row" id="players"></div><button class="plain" onclick="invite()">⚡ Play together</button><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Saved on this device • Planet Fitness • Coos Bay, OR</small></header>
+<section><div id="error"></div><div id="panel">Loading your squad…</div></section></main>
+<dialog><h2>Shared device</h2>Open a second tab in this browser and select the other hero. Choose Join battle while the first timer runs. Separate phones have independent saves.<p><a style="color:cyan" href="./" target="_blank" rel="noopener">Open second tab</a></p><form method="dialog"><button>Close</button></form></dialog>
+<script src="./art.js"></script><script src="./equipment.js"></script><script type="module">import * as game from "./game.js"; Object.assign(window,game);boot()</script><script>
+const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
+let [key,who]=location.hash.slice(1).split('/')
+if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+localStorage.gymHeroesRoom=key
+let i=+(who==='1'||(!who&&localStorage[key]==='1')),s,page='Workout',offset=0,busy=false,last='',group=0,result
+history.replaceState(null,'',location.pathname)
+function invite(){document.querySelector("dialog").showModal()}
+const groups=['Treadmill','Stair climber','Machines','Free weights','More cardio']
+const lists=['Treadmill walk|Treadmill run|Incline walk','Stair climber','Seated row|Lat pulldown|Chest press|Smith machine bench press|Shoulder press|Leg press|Leg extension|Leg curl|Pec fly|Cable row|Ab crunch|Hip abduction|Hip adduction|Triceps press|Biceps curl|Back extension','Dumbbell press|Dumbbell row|Biceps curls|Bench press|Goblet squat|Lunges|Deadlift|Kettlebell swing|Triceps extensions','Rowing machine|Bike|Elliptical|Arc trainer|Recumbent bike']
+function esc(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function time(ms){let n=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function remaining(a){return a.seconds*1000-a.elapsed-(a.start?Date.now()+offset-a.start:0)}
+function tick(){if($('#joining')&&s?.active[1-i])$('#joining').textContent=time(remaining(s.active[1-i]));if($('#clock')&&s.active[i])$('#clock').textContent=time(remaining(s.active[i]))}
+function go(p,g){page=p;group=g;render();scrollTo(0,0)}
+function pick(j){if(busy)return setTimeout(()=>pick(j),120);i=j;localStorage[key]=j;go('Workout')}
+async function sync(op='read',extra={}){
+ if(busy){if(op!='read')setTimeout(()=>sync(op,extra),150);return}
+ busy=true
+ try{
+ const old=s?.active[i]
+ const previousPage=page
+ s=await localGame({key,i,op,id:old?.id,...extra});offset=s.now-Date.now()
+ $('#error').textContent=''
+ if(old&&!s.active[i]){result=s.log.find(l=>l.id===old.id);page=result?'reward':'Workout'}
+ if(s.active[i]){page='timer';rest=0;$('#rest')?.remove()}
+ const stamp=JSON.stringify([s.active,s.log.length,s.heroes,s.message,s.hq,day(s.now)])
+ if(previousPage!==page||(op!="read"&&op!="five")||(stamp!==last&&!["setup","Body"].includes(page)))render()
+ if(previousPage!==page)scrollTo(0,0)
+ last=stamp
+ applyRelease()
+ }catch(e){$('#error').textContent='Could not save locally. Check browser storage.';console.error(e)}
+ finally{busy=false}
+}
+function join(){sync("join")}
+function start(e){
+ e.preventDefault()
+ const f=new FormData(e.target),name=(f.get('exercise')||f.get('custom')).trim()
+ if(+f.get('minutes')*60+Number(f.get('seconds'))>7200)return alert("Maximum 120 minutes");if(+f.get('minutes')*60+Number(f.get('seconds'))<5)return alert('Choose at least 5 seconds')
+ if(!name)return alert('Enter an exercise')
+ sync('start',{name,seconds:Math.round(+f.get('minutes')*60)+Number(f.get('seconds')),notes:['lb','sets','reps','mi'].filter(k=>f.get(k)).map(k=>f.get(k)+' '+k).join(' · ')})
+}
+let voice=localStorage.voice==='true',sound=localStorage.sound!=='false',audio,rest=0,toastTimer,notice=0,prevSec,recents=[],plan=[],guide=0
+const ranks=['Rookie','Trained Fighter','Energy Awakening','Elite Warrior','Supercharged','Ascended Hero','Legendary','God Mode']
+const tiers=[1,5,10,20,30,50,75,100]
+const btn=(text,action,cls='')=>`<button class="${cls}" onclick="${action}">${text}</button>`
+function toast(msg){const el=$('#toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3500)}
+function cue(msg){
+ if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
+ if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
+}
+const installedRelease='78e4c407b93f995'
+let refreshing=false
+function readyForUpdate(remote,local,screen,active,queued,resting){
+ return remote && remote!==local && !active && !queued && !resting &&
+   ['Workout','Log','Quests','Dashboard','HQ','More','Shop','Studio','Routines'].includes(screen)
+}
+function applyRelease(){
+ if(refreshing||!s||document.hidden||document.querySelector('dialog[open], .scene')||!navigator.onLine)return
+ if(!readyForUpdate(s.release,installedRelease,page,s.active[i],plan.length,rest))return
+ // Avoid repeated refreshes during a partial rollout.
+ const lastAttempt=Number(sessionStorage.gymUpdate||0)
+ if(Date.now()-lastAttempt<60000)return
+ sessionStorage.gymUpdate=Date.now()
+ refreshing=true
+ location.reload()
+}
+
+let currentRelease=installedRelease
+async function checkPages(){
+ try{
+ const response=await fetch('./release.json',{cache:'no-store'})
+ if(response.ok)currentRelease=(await response.json()).release
+ }catch{}
+}
+function localGame(action){
+ const run=()=>{
+ const store='gym-heroes:v1:'+action.key
+ const before=localStorage.getItem(store)||'{}'
+ const now=Date.now()
+ const state=update(JSON.parse(before),action,now)
+ const data=JSON.stringify(state)
+ if(data!==before)localStorage.setItem(store,data)
+ return {...state,now,release:currentRelease}
+ }
+ return navigator.locks?navigator.locks.request('gym-heroes',run):run()
+}
+function boot(){checkPages();window.addEventListener("pageshow",checkPages);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkPages()});setInterval(checkPages,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+ window.addEventListener('online',()=>sync())
+ document.addEventListener('click',()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}})
+ navigator.serviceWorker?.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
+ window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
+ if('launchQueue' in window && window.launchQueue.setConsumer)window.launchQueue.setConsumer(()=>sync())
+ sync();setInterval(()=>sync(),1800)
+ setInterval(()=>{
+ tick()
+ if(s?.active[i]){
+ let sec=Math.ceil(remaining(s.active[i])/1000)
+ if(sec!==prevSec&&[3,2,1,30,10].includes(sec))cue(String(sec))
+ prevSec=sec
+ }
+ if(rest){if($('#rest'))$('#rest').textContent='Rest '+time(rest-Date.now())
+ if(Date.now()>=rest){rest=0;cue('Rest complete');toast('Rest complete');$('#rest')?.remove()}}
+ },200)
+}
+function showExercise(f){
+ const n=f.exercise.value
+ f.custom.hidden=!!n
+ $('#illustration').innerHTML=n?`<div class="row">${equipment(n)}${muscles(n)}</div><small>${muscleTargets(n).join(' • ')}</small>`:''
+ const l=stats(s,i,s.now).log.find(l=>l.name===n)
+ $('#previous').innerHTML=l?'Last time · '+time(l.elapsed)+' '+esc(l.notes):''
+ if(l)fill(f,l)
+ else for(let k of ['lb','sets','reps','mi'])if(f[k])f[k].value=''
+}
+function fill(f,l){
+ f.minutes.value=Math.floor(l.seconds/60);f.seconds.value=l.seconds%60
+ for(let k of ['lb','sets','reps','mi'])if(f[k])f[k].value=l.notes.match(new RegExp('([0-9.]+) '+k))?.[1]||''
+}
+function repeatStation(index){
+ const l=recents[index]
+ go('setup',Math.max(0,library.findIndex(g=>g.includes(l.name))))
+ const f=$('form');f.exercise.value=l.name;showExercise(f);f.custom.value=l.name;fill(f,l)
+}
+function saved(op,index){sync(op,{ref:recents[index].id})}
+function runPlan(){plan=s.heroes[i].routines.map(id=>recents.find(l=>l.id===id)).filter(Boolean);advance()}
+function advance(){rest=0;$('#rest')?.remove();let l=plan.shift();if(l)sync('start',{name:l.name,notes:l.notes,seconds:l.seconds});else go('Workout')}
+function bars(label,v,m){return `<article>${v>=m?'🏆 ':''}${label} · ${v} / ${m}<progress value="${v}" max="${m}"></progress></article>`}
+function render(){
+ localStorage[key]=i
+ const a=s.active[i],partner=s.active[1-i],{log,xp,stage,hp,lv,p,energy,missions,coins}=stats(s,i,s.now),level=j=>stats(s,j,s.now).lv
+ recents=log
+ if(s.message&&s.message.now>notice&&s.message.i!==i&&s.now-s.message.now<30000){
+ notice=s.message.now;toast(names[1-i]+(s.message.op==='five'?' sent a high five!':' challenges you to finish 3 stations today!'));cue('Squad alert')}
+ $('#players').innerHTML=names.map((n,j)=>`<button class="${j===i?'selected':''}" onclick="plan=[];pick(${j})">${n} · LV ${level(j)}<small>${s.active[j]?'In workout':j===i?'Selected hero':'Switch hero'}</small></button>`).join('')
+ const wearing=n=>p.wear.includes(n)
+ const rank=tiers.findLastIndex(t=>lv>=t)
+ $('.art').className='art '+p.wear.map(n=>'item'+n).join(' ')
+ $('.art').innerHTML='<div class="spark"></div>'+[2,4,6].filter(wearing).map(n=>'<em>'+['⚔️','🦊','💪'][[2,4,6].indexOf(n)]+'</em>').join('')
+ $('.art').style.setProperty('--glow',wearing(1)?'#ff6740':wearing(0)?'cyan':['transparent','#7fe','#39f','#d9f','#fa3','#f57','#fff','gold'][rank])
+ $('main').className=['setup','timer','reward'].includes(page)?'compact':''
+ const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
+ const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
+ let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
+ if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Play together</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
+ else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
+ else if(page==='setup')html+=`<button onclick="go('Workout')">‹ Back</button><h2>${names[i]} · ${groups[group]}</h2><form onsubmit="start(event)"><label>Exercise<select name="exercise" onchange="showExercise(this.form)">${library[group].map(n=>'<option>'+n+'</option>').join('')}<option value="">Custom exercise</option></select></label><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="10" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[2,5,10,20].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button></form>`
+ else if(page==='reward'){
+ const hit=result
+ html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${btn(plan.length?'Next · '+esc(plan[0].name):'Next station','advance()','gold')}${btn('Rest 60s','beginRest(60)')} ${btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"plan=[];go('Log')")}</p></div>`
+ html+=btn('Replay attack','attack(result,s.heroes[i].wear.includes(7))','plain')
+ if(Math.floor((xp-hit.xp)/200)<lv-1)html+='<article>Level up! '+names[i]+' • LV '+lv+(lv===5?' • Champion armor unlocked!':'')+'</article>'
+ if(hit.id!==played){played=hit.id;attack(hit,wearing(7));cue(hit.team?'Double impact!':'Station complete')}
+ }
+ else if(page==='Quests'){
+ html+=boss+bars('Level '+lv,xp%200,200)+'<h2>Daily missions</h2><small>Reset at midnight in Coos Bay • Rest days never reduce XP</small>'+missions.map(([n,v,m,r])=>bars(n+' · +'+r+' XP',v,m)).join('')+(p.claims.includes(day(s.now))?'Chest opened · +150 gold':missions.every(m=>m[1]>=m[2])?btn('Open chest · +150 gold',"sync('claim');cue('Treasure unlocked')",'gold'):'🔒 Complete all missions to unlock the chest')
+ html+='<h2>Campaign map</h2>'+bosses.map((n,k)=>`<article>${monster(k)}${k===stage%4?'⚡ ':k<stage%4?'✓ ':'🔒 '}${['Forge','Sky temple','Ice fields','Sun citadel'][k]} · ${n}</article>`).join('')
+ html+='<h2>Transformations</h2>'+tiers.map((n,k)=>`<small>${n<=lv?'★':'🔒'} Level ${n} · ${ranks[k]}</small>`).join('')
+ }
+ else if(page==='HQ'){
+ const total=s.hq.reduce((v,n)=>v+n,0)
+ html+='<h2>Awesome Squad HQ</h2>'+baseArt(Math.min(6,Math.ceil(total/4)))+bars('Squad level '+(1+Math.floor(s.log.length/10)),s.log.length%10,10)+btn('Shop & inventory',"go('Shop')",'gold')
+ html+=btn('✋ High five',"sync('five');toast('High five sent')")+btn('Challenge partner',"sync('challenge');toast('3 stations today • Challenge sent')")
+ html+=bars('Mike today',s.log.filter(l=>!l.i&&day(l.end)===day(s.now)).length,3)+bars('Vickie today',s.log.filter(l=>l.i&&day(l.end)===day(s.now)).length,3)
+ html+='<h2>Trophy room</h2>'+bars('Station master',s.log.length,10)+bars('Double Impact',s.log.filter(l=>l.team).length,10)+bars('Boss slayer',stage,1)
+ html+='<h2>Build your base</h2>'+['Training dojo','Trophy room','Recovery lounge','Battle simulator','Companion habitat'].map((n,k)=>`<article>${n} · LV ${s.hq[k]}<p>${s.hq[k]>=5?'Max level':coins>=100?btn('Upgrade · 100 gold',"sync('upgrade',{n:"+k+"})"):'Requires 100 gold'}</p></article>`).join('')
+ }
+ else if(page==='Shop')html+='<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
+ else if(page==='Studio')html+=showcase()
+ else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2>'+['Routines','Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Play together','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
+ else if(page==='Body')html=html+bodyPanel()
+ else if(page==='Dashboard')html+=dashboard(log)
+ else {
+ const routine=page==='Routines'
+ html+=routine?'<h2>Saved routine</h2><small>Save stations from Log in the order you want to train.</small>'+(p.routines.length?btn('Start routine','runPlan()','gold'):''):'<h2>'+names[i]+' · '+xp+' XP</h2>'+btn('Saved routine',"go('Routines')")+btn('Dashboard',"go('Dashboard')")
+ html+=(routine?p.routines.map(id=>log.find(l=>l.id===id)).filter(Boolean):log).map(l=>{
+ const j=log.indexOf(l),has=p.routines.includes(l.id)
+ return `<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b><p>${btn('Repeat','repeatStation('+j+')')} ${btn(has?'Remove from routine':'Save to routine',"saved('"+(has?'remove':'save')+"',"+j+")")}</p></article>`
+ }).join('')||'Finish a station to record your first workout.'
+ }
+ if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('My routine',"go('Routines')",'plain')
+ panel.innerHTML=html
+ if(page==='setup')showExercise($('form'))
+ if(page==='Body')loadPhotos()
+ tick()
+}
+let played
+function beginRest(sec){rest=Date.now()+sec*1000;$('#rest')?.remove();document.body.insertAdjacentHTML('beforeend','<button id="rest" onclick="rest=0;this.remove()">Rest</button>')}
+function dashboard(log){
+ const number=(l,k)=>+(l.notes.match(new RegExp('([0-9.]+) '+k))?.[1]||0)
+ const total=f=>log.reduce((v,l)=>v+f(l),0)
+ const days=Array.from({length:28},(_,k)=>day(s.now-(27-k)*86400000))
+ const minutes=days.map(d=>log.filter(l=>day(l.end)===d).reduce((v,l)=>v+l.elapsed/60000,0))
+ const used=log.filter(l=>s.now-l.end<86400000).flatMap(l=>muscleTargets(l.name))
+ const next=library[2].find(n=>!muscleTargets(n).some(m=>used.includes(m)))
+ return '<h2>Training report</h2><article>'+Math.round(total(l=>l.elapsed)/60000)+' min · '+total(l=>number(l,'mi')).toFixed(1)+' mi · '+total(l=>number(l,'lb')*number(l,'sets')*number(l,'reps'))+' lb lifted<br>'+new Set(log.map(l=>day(l.end))).size+' training days</article><h2>Last 28 days</h2><div class="calendar">'+days.map((d,k)=>`<span class="${minutes[k]?'selected':''}">${d.slice(-2)}</span>`).join('')+'</div>'+[0,1,2,3].map(k=>bars('Week '+(k+1)+' · min',Math.round(minutes.slice(7*k,7*k+7).reduce((a,b)=>a+b,0)),Math.max(60,Math.ceil(Math.max(...minutes)*7)))).join('')+'<h2>Last 7 days · minutes</h2>'+minutes.slice(-7).map((v,k)=>bars(days[21+k],Math.round(v),Math.max(30,Math.ceil(Math.max(...minutes))))).join('')+'<article>Training suggestion · '+(next?next+' targets an area outside your last 24 hours.':'Take a recovery day.')+' Rest if you feel sore.</article><h2>Personal bests</h2>'+[...new Set(log.map(l=>l.name))].map(n=>{let rows=log.filter(l=>l.name===n);return '<article>'+esc(n)+' · '+time(Math.max(...rows.map(l=>l.elapsed)))+' · '+Math.max(...rows.map(l=>number(l,'lb')))+' lb'+muscles(n)+'</article>'}).join('')
+}
+function bodyPanel(){return '<h2>Private progress</h2><small>Stored only in this browser under the selected hero. Anyone with this device can switch profiles.</small><form onsubmit="record(event)"><label>Weight · lb<input type="number" step=".1" min="1" name="weight"></label><label>Waist · inches<input type="number" step=".1" min="1" name="waist"></label><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><button class="gold">Save check-in</button></form><div id="photos"></div>'}
+function localDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('gym-heroes-private',1);r.onupgradeneeded=()=>r.result.createObjectStore('entries',{keyPath:'id'});r.onsuccess=()=>resolve(r.result.transaction('entries','readwrite').objectStore('entries'));r.onerror=reject})}
+async function record(e){e.preventDefault();const f=new FormData(e.target),photo=f.get('photo'),weight=f.get('weight'),waist=f.get('waist');if(!weight&&!waist&&!photo.size)return
+ const req=(await localDB()).put({id:Date.now(),who:key+i,weight,waist,photo});req.onsuccess=render;req.onerror=()=>toast('Storage unavailable')}
+async function erase(id){if(confirm('Remove this check-in?'))(await localDB()).delete(id).onsuccess=render}
+async function loadPhotos(){const el=$('#photos'),req=(await localDB()).getAll();req.onsuccess=()=>el.innerHTML=req.result.filter(r=>r.who===key+i).reverse().map(r=>`<article>${new Date(r.id).toLocaleDateString()} · ${r.weight||'—'} lb · ${r.waist||'—'} in ${r.photo.size?'<img width="100%" src="'+URL.createObjectURL(r.photo)+'">':''}${btn('Remove','erase('+r.id+')')}</article>`).join('')}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s.log)]));a.download='squad-log.json';a.click()}
+async function restore(input){try{const rows=JSON.parse(await input.files[0].text());if(s.log.length||!Array.isArray(rows)||!rows.length)throw Error();sync('restore',{rows})}catch{toast('Choose a log file with an empty squad')}}
+function scene(content,duration){
+ document.querySelector('.scene')?.remove()
+ const layer=document.createElement('div');layer.className='scene';layer.innerHTML='<div>'+content+'<small>Tap to skip</small></div>';document.body.append(layer);layer.onclick=()=>layer.remove();setTimeout(()=>layer.remove(),duration)
+}
+function heroFrame(j,armored,frame=0){
+ const row=j+(armored?2:0)
+ return `<div role="img" aria-label="${names[j]} ${armored?'in champion armor':'in training gear'}" class="fighter" style="--line:${['#39dfff','#ff694f','#ffc627','#ca8eff'][row]};background-position:${frame*100/3}% ${row*100/3}%"></div>`
+}
+function duo(armored=false){
+ return '<div class="duo">'+heroFrame(0,armored)+heroFrame(1,armored)+'</div>'
+}
+function intro(){
+ scene('<strong>GYM HEROES</strong>'+duo()+'<h2>THE AWESOME SQUAD</h2>',2850)
+}
+function attack(l,meteor,preview=false){
+ const stage=preview?stats(s,i,s.now).stage:Math.floor(s.log.filter(n=>n.end<l.end||n.end===l.end&&s.log.indexOf(n)>s.log.indexOf(l)).reduce((v,n)=>v+n.damage,0)/1000)
+ const actors=l.team?[0,1]:[l.i]
+ const squad=actors.map(j=>heroFrame(j,preview||stats(s,j,s.now).lv>=5)).join('')
+ const name=l.ultimate?'ULTIMATE':meteor?'METEOR STRIKE':l.team?'DOUBLE IMPACT':'POWER STRIKE'
+ scene(`<strong>${preview?'PREVIEW • ':''}${bosses[stage%4]}</strong><div class="target">${monster(stage%4)}</div><div class="duo">${squad}</div><h2>${name}</h2><b>${preview?'Level 5 armor preview':'−'+l.damage+' HP'}</b>`,3100)
+}
+function showcase(){
+ const {lv}=stats(s,i,s.now)
+ return `<h2>Hero studio</h2><div class="studio">${heroFrame(i,false,3)}${heroFrame(i,true,3)}</div><div class="row"><small>Training • LV 1</small><small>Champion • ${lv>=5?'Equipped':'Unlocks at LV 5'}</small></div><p>At level 5, your hero wears champion armor in battle. Later ranks change the glow on your squad portrait.</p>`+btn('Preview Double Impact','attack({team:true},false,true)','gold')+btn('Preview solo attack','attack({i},false,true)')+btn('Play intro','intro()')
+}
+if(!sessionStorage.intro&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.intro=1;intro()}
+</script>
+<div id="toast" hidden></div>
+<style>
+nav{gap:4px;margin-top:14px}nav button{font-size:14px}header{align-self:start;position:sticky;top:0}body{align-items:start;padding:3vh 0}section{overflow:hidden}main{align-items:start}section svg{max-width:100%;min-width:0;display:block}#illustration svg{width:48%;max-height:158px}.encounter svg{max-height:160px;margin:auto}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calendar span{text-align:center;padding:7px;background-color:#142742}.calendar .selected{background:#05708c}.art{position:relative;overflow:hidden}.spark{position:absolute;inset:0;box-shadow:inset 0 0 38px var(--glow,cyan);animation:pulse 2s infinite alternate}.art em{font-size:35px;position:relative;top:64%;filter:drop-shadow(0 0 6px cyan)}.item3{filter:hue-rotate(16deg) saturate(.7)}.item5{background-blend-mode:screen;background-color:#501722}
+#rest,#toast{position:fixed;bottom:12px;right:12px;background:#ffdc32;color:#101932;padding:12px;z-index:10}#toast{bottom:78px}.scene{position:fixed;inset:0;z-index:12;display:grid;place-items:center;background:radial-gradient(#0e628d,#030716 70%);text-align:center;cursor:pointer;overflow:hidden}.scene>div{width:min(90vw,60vh);animation:enter .4s ease-out}.scene h2{color:gold;font-size:clamp(24px,5vw,56px);text-shadow:2px 4px #c03219;animation:pulse .4s infinite alternate}.scene i{position:absolute;top:45%;left:0;width:54%;height:15px;box-shadow:0 0 20px 12px cyan;background:white;transform-origin:right;animation:hit .8s ease-in-out infinite;rotate:-28deg}.scene .dual{left:46%;transform-origin:left;rotate:28deg;box-shadow:0 0 20px 12px coral}
+@keyframes hit{from{transform:scaleX(0)}to{transform:scaleX(1.2)}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes enter{from{opacity:0;transform:translateY(30px)}}@media(max-width:740px){body{padding:0}header{position:relative}.encounter svg{max-height:100px}nav button{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>
+.studio,.duo{display:flex;gap:6px;justify-content:center;margin:18px auto}
+.fighter{flex:1;max-width:55%;aspect-ratio:1;background-image:url(./heroes.png);background-size:400% 400%;border:2px solid var(--line);box-shadow:0 0 18px color-mix(in srgb,var(--line) 36%,transparent);border-radius:12px}
+.scene .fighter{animation:frames 3s steps(1,end) forwards}
+.scene .duo{width:min(92vw,65vh);position:relative;left:50%;transform:translateX(-50%)}
+.scene .target{animation:impact 3s both}
+.scene .target svg{max-height:27vh;max-width:100%}
+.scene h2{font-size:clamp(23px,4.5vh,44px);margin:7px 0;animation:title 3s both}
+.scene strong{font-size:clamp(18px,3vh,30px);text-transform:uppercase}
+@keyframes frames{0%{background-position-x:0%}25%{background-position-x:33.333%}44%{background-position-x:66.667%}74%,100%{background-position-x:100%}}
+@keyframes impact{0%,43%,62%,100%{transform:translate(0);filter:none}46%{transform:translate(7px,-5px);filter:brightness(1.9)}50%{transform:translate(-8px,5px)}54%{transform:translate(4px,-2px)}}
+@keyframes title{0%,40%{opacity:0}47%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.scene .fighter{background-position-x:100%!important}}
+@media(max-width:740px){.compact section{padding-top:env(safe-area-inset-top,10px)}#clock{width: min(220px,36vh);height:min(220px,36vh);font-size:min(57px,9vh);margin:15px auto}}
+</style>
+<dialog id="tips"><h2>Install Gym Heroes</h2>
+<p>Open this page directly in Chrome .</p>
+<p><b>Android</b> · Tap ⋮ → Add to Home screen → Install.</p>
+<p><b>Desktop</b> · Click the install icon in the address bar, or use ⋮ → Cast, save, and share → Install page as app.</p>
+<p><b>iPhone or iPad</b> · Tap Share → Add to Home Screen.</p>
+<p>Use a regular browser window. Your saves stay in this browser.</p>
+<form method="dialog"><button class="gold">Got it</button></form></dialog>
