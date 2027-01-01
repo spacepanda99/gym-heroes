@@ -117,7 +117,7 @@ function startRoutine(id){
 function startNext(){
  gapEnd=0;rest=0;$('#rest')?.remove()
  const item=run?.items[run.pos]
- if(item)sync('start',{name:item.name,notes:'',seconds:item.seconds})
+ if(item)sync('start',{name:item.name,notes:item.notes||'',seconds:item.seconds})
 }
 function endRoutine(){setRun(null);page='Workout';render()}
 // Called after every sync: follows the station in progress and moves on once it is logged.
@@ -135,7 +135,7 @@ function nextUp(){
  const next=run.items[run.pos+1]
  if(!next)return '<article><small>'+esc(run.name)+' · '+(run.pos+1)+' of '+run.items.length+'</small><strong>Last exercise</strong></article>'
  return `<article class="nextUp"><small>${esc(run.name)} · ${run.pos+1} of ${run.items.length}</small>
- <div class="routineRow"><div class="routineArt">${equipment(next.name)}</div><div><small>Next up</small><strong>${esc(next.name)} · ${duration(next.seconds)}</strong><b>Starts in <span id="nextIn"></span></b></div></div></article>`
+ <div class="routineRow"><div class="routineArt">${equipment(next.name)}</div><div><small>Next up</small><strong>${esc(next.name)} · ${duration(next.seconds)}</strong><small>${esc(next.notes||'')}</small><b>Starts in <span id="nextIn"></span></b></div></div></article>`
 }
 function afterStation(){
  const next=run?.items[run.pos]
@@ -165,7 +165,7 @@ function editView(){
  const r=routine()
  if(!r)return routinesView()
  return `${btn('‹ Routines',"go('Routines')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<small><span id="routineTotal">${total(r.items)}</span> total</small>`+
- r.items.map((x,k)=>`<article><div class="routineRow"><div class="routineArt">${equipment(x.name)}</div><strong>${k+1}. ${esc(x.name)}</strong></div>
+ r.items.map((x,k)=>`<article><div class="routineRow"><div class="routineArt">${equipment(x.name)}</div><strong>${k+1}. ${esc(x.name)}<small>${esc(x.notes||'')}</small></strong></div>
  ${timeInputs('edit',x.seconds,k)}
  <div class="row"><button aria-label="Move up" onclick="moveItem(${k},-1)" ${k?'':'disabled'}>↑</button><button aria-label="Move down" onclick="moveItem(${k},1)" ${k<r.items.length-1?'':'disabled'}>↓</button><button onclick="removeItem(${k})">Remove</button></div></article>`).join('')+
  btn('+ Add exercises',"go('add')",'gold')+(r.items.length?' '+btn('▶ Start routine',"startRoutine('"+r.id+"')",'gold'):'')

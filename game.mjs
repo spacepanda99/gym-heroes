@@ -68,9 +68,9 @@ function update(s,b,now){
  if(op==='upgrade'&&n<5&&s.hq[n]<5&&coins>=100){p.gold-=100;s.hq[n]++}
  }
  if(op==='routines'){
- const ok=Array.isArray(b.lists)&&b.lists.length<=20&&b.lists.every(r=>typeof r.id==='string'&&/^[a-z0-9]{1,20}$/.test(r.id)&&typeof r.name==='string'&&r.name.length<=60&&Array.isArray(r.items)&&r.items.length<=50&&r.items.every(x=>typeof x.name==='string'&&x.name.length<=100&&Number.isInteger(x.seconds)&&x.seconds>=5&&x.seconds<=7200))
+ const ok=Array.isArray(b.lists)&&b.lists.length<=20&&b.lists.every(r=>typeof r.id==='string'&&/^[a-z0-9]{1,20}$/.test(r.id)&&typeof r.name==='string'&&r.name.length<=60&&Array.isArray(r.items)&&r.items.length<=50&&r.items.every(x=>typeof x.name==='string'&&x.name.length<=100&&Number.isInteger(x.seconds)&&x.seconds>=5&&x.seconds<=7200&&(x.notes===undefined||typeof x.notes==='string'&&x.notes.length<=200)))
  if(!ok)throw Error()
- p.lists=b.lists.map(r=>({id:r.id,name:r.name,items:r.items.map(x=>({name:x.name,seconds:x.seconds}))}))
+ p.lists=b.lists.map(r=>({id:r.id,name:r.name,items:r.items.map(x=>({name:x.name,seconds:x.seconds,notes:x.notes||''}))}))
  }
  return s
 }

@@ -105,7 +105,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=de0734964fd6800"></script><script src="./presence.js?v=de0734964fd6800"></script><script src="./art.js?v=de0734964fd6800"></script><script src="./equipment.js?v=de0734964fd6800"></script><script src="./routines.js?v=de0734964fd6800"></script><script src="./music.js?v=de0734964fd6800"></script><script type="module">import * as game from "./game.js?v=de0734964fd6800"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=e1dac8063d3193c"></script><script src="./presence.js?v=e1dac8063d3193c"></script><script src="./art.js?v=e1dac8063d3193c"></script><script src="./equipment.js?v=e1dac8063d3193c"></script><script src="./routines.js?v=e1dac8063d3193c"></script><script src="./music.js?v=e1dac8063d3193c"></script><script src="./seed.js?v=e1dac8063d3193c"></script><script type="module">import * as game from "./game.js?v=e1dac8063d3193c"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -170,7 +170,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='de0734964fd6800'
+const installedRelease='e1dac8063d3193c'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -187,6 +187,7 @@ function applyRelease(){
  location.replace(location.pathname+'?release='+encodeURIComponent(s.release))
 }
 
+var localOnly=true
 let currentRelease=installedRelease
 async function checkPages(){
  try{
@@ -206,7 +207,7 @@ function localGame(action){
  }
  return navigator.locks?navigator.locks.request('gym-heroes',run):run()
 }
-function boot(){checkPages();window.addEventListener("pageshow",checkPages);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkPages()});setInterval(checkPages,60000);run=loadRun()
+function boot(){checkPages();window.addEventListener("pageshow",checkPages);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkPages()});setInterval(checkPages,60000);if(typeof localOnly!=='undefined')applyToday();run=loadRun()
  if(i!==null){pulse();locateGym()}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())

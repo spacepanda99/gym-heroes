@@ -6,7 +6,7 @@ http.createServer(async(req,res)=>{
  try{
  const file=req.url.slice(1)||'index.html'
  if(file!=='api'){
- if(!/^(index.html|team.png|heroes.png|gear.png|game.mjs|presence.js|peer.js|art.js|equipment.js|routines.js|music.js|icon-192.png|icon-512.png|icon.svg|manifest.webmanifest|sw.js)$/.test(file))throw Error()
+ if(!/^(index.html|team.png|heroes.png|gear.png|game.mjs|presence.js|peer.js|art.js|equipment.js|routines.js|music.js|seed.js|icon-192.png|icon-512.png|icon.svg|manifest.webmanifest|sw.js)$/.test(file))throw Error()
  res.setHeader('Content-Type',file.endsWith('js')?'text/javascript':file.endsWith('png')?'image/png':file.endsWith('svg')?'image/svg+xml':file.endsWith('manifest')?'application/manifest+json':'text/html; charset=utf-8')
  return res.end(fs.readFileSync(file))
  }
