@@ -1,0 +1,132 @@
+// Routines: build from the equipment list, reorder, then run station by station.
+const GAP=15 // seconds to walk to the next machine
+let editing=null,gapEnd=0
+const runStore=()=>'gym-heroes:run:'+key
+function loadRun(){try{return JSON.parse(localStorage.getItem(runStore()))}catch{return null}}
+function setRun(next){run=next;gapEnd=0;if(run)localStorage.setItem(runStore(),JSON.stringify(run));else localStorage.removeItem(runStore())}
+const myLists=()=>s.heroes[i].lists||[]
+const routine=()=>myLists().find(r=>r.id===editing)
+const duration=sec=>time(sec*1000)
+const total=items=>Math.round(items.reduce((v,x)=>v+x.seconds,0)/60)
+const attr=t=>esc(t).replaceAll('"','&quot;')
+function saveLists(redraw=true){sync('routines',{lists:myLists()});if(redraw)render()}
+function createRoutine(){
+ const id=Date.now().toString(36)
+ s.heroes[i].lists=[...myLists(),{id,name:'Routine '+(myLists().length+1),items:[]}]
+ editing=id
+ saveLists(false)
+ go('add')
+}
+function editRoutine(id){editing=id;go('edit')}
+function deleteRoutine(id){
+ if(!confirm('Delete this routine?'))return
+ s.heroes[i].lists=myLists().filter(r=>r.id!==id)
+ saveLists()
+}
+function renameRoutine(value){const r=routine();if(r&&value.trim()){r.name=value.trim().slice(0,60);saveLists(false)}}
+function addExercise(name){
+ const r=routine()
+ if(!r||!name.trim())return
+ if(r.items.length>=50)return toast('A routine holds 50 exercises')
+ r.items.push({name:name.trim().slice(0,100),seconds:1800})
+ saveLists(false)
+ toast(name.trim()+' added')
+ const count=$('#addCount');if(count)count.textContent=r.items.length
+}
+function moveItem(k,step){
+ const items=routine().items,j=k+step
+ if(j<0||j>=items.length)return
+ ;[items[k],items[j]]=[items[j],items[k]]
+ saveLists()
+}
+function removeItem(k){routine().items.splice(k,1);saveLists()}
+function setLength(k){
+ const minutes=+$('#min'+k).value||0,seconds=+$('#sec'+k).value||0
+ routine().items[k].seconds=Math.min(7200,Math.max(5,Math.round(minutes*60+seconds)))
+ const item=routine().items[k]
+ $('#min'+k).value=Math.floor(item.seconds/60);$('#sec'+k).value=item.seconds%60
+ $('#routineTotal').textContent=total(routine().items)
+ saveLists(false)
+}
+function startRoutine(id){
+ const r=myLists().find(r=>r.id===id)
+ if(!r?.items.length)return toast('Add an exercise first')
+ setRun({name:r.name,items:r.items.map(x=>({...x})),pos:0,station:null})
+ startNext()
+}
+function startNext(){
+ gapEnd=0;rest=0;$('#rest')?.remove()
+ const item=run?.items[run.pos]
+ if(item)sync('start',{name:item.name,notes:'',seconds:item.seconds})
+}
+function endRoutine(){setRun(null);page='Workout';render()}
+// Called after every sync: follows the station in progress and moves on once it is logged.
+function trackRun(){
+ if(!run)return
+ const a=s.active[i]
+ if(a){if(run.station!==a.id)setRun({...run,station:a.id});return}
+ if(!run.station)return
+ const done=s.log.some(l=>l.id===run.station)
+ setRun({...run,station:null,pos:run.pos+(done?1:0)})
+ if(done&&page==='reward'&&run.pos<run.items.length)gapEnd=Date.now()+GAP*1000
+}
+function nextUp(){
+ if(!run)return ''
+ const next=run.items[run.pos+1]
+ if(!next)return '<article><small>'+esc(run.name)+' · '+(run.pos+1)+' of '+run.items.length+'</small><strong>Last exercise</strong></article>'
+ return `<article class="nextUp"><small>${esc(run.name)} · ${run.pos+1} of ${run.items.length}</small>
+ <div class="routineRow"><div class="routineArt">${equipment(next.name)}</div><div><small>Next up</small><strong>${esc(next.name)} · ${duration(next.seconds)}</strong><b>Starts in <span id="nextIn"></span></b></div></div></article>`
+}
+function afterStation(){
+ const next=run?.items[run.pos]
+ if(!next)return '<h2>Routine complete!</h2>'+btn('Done',"endRoutine()",'gold')
+ return `<article><small>Next up</small><div class="routineArt big">${equipment(next.name)}</div><strong>${esc(next.name)} · ${duration(next.seconds)}</strong>
+ <h2>${gapEnd?'Starts in <span id="gap">'+GAP+'</span>s':''}</h2>${btn('Start now','startNext()','gold')} ${btn('End routine','endRoutine()','plain')}</article>`
+}
+function routineTick(){
+ const a=s?.active[i]
+ if(run&&a&&$('#nextIn'))$('#nextIn').textContent=time(remaining(a)+GAP*1000)
+ if(!gapEnd)return
+ if(page!=='reward'){gapEnd=0;return}
+ const left=Math.ceil((gapEnd-Date.now())/1000)
+ if($('#gap'))$('#gap').textContent=Math.max(0,left)
+ if(left<=0)startNext()
+}
+function resumeCard(){
+ if(!run)return ''
+ const next=run.items[run.pos]
+ if(!next)return ''
+ return `<article><small>${esc(run.name)} in progress</small><strong>Next: ${esc(next.name)} · ${duration(next.seconds)}</strong>${btn('Continue routine','startNext()','gold')} ${btn('End routine','endRoutine()','plain')}</article>`
+}
+function routinesView(){
+ return '<h2>Routines</h2>'+resumeCard()+btn('+ Create routine','createRoutine()','gold')+(myLists().map(r=>`<article><strong>${esc(r.name)}</strong><small>${r.items.length} exercises · ${total(r.items)} min</small><small>${r.items.map(x=>esc(x.name)).join(' → ')}</small><p>${btn('▶ Start',"startRoutine('"+r.id+"')",'gold')} ${btn('Edit',"editRoutine('"+r.id+"')")} ${btn('Delete',"deleteRoutine('"+r.id+"')",'plain')}</p></article>`).join('')||'<p>No routines yet.</p>')
+}
+function editView(){
+ const r=routine()
+ if(!r)return routinesView()
+ return `${btn('‹ Routines',"go('Routines')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label><small><span id="routineTotal">${total(r.items)}</span> min total</small>`+
+ r.items.map((x,k)=>`<article><div class="routineRow"><div class="routineArt">${equipment(x.name)}</div><strong>${k+1}. ${esc(x.name)}</strong></div>
+ <div class="row"><label>Minutes<input id="min${k}" type="number" min="0" max="120" value="${Math.floor(x.seconds/60)}" onchange="setLength(${k})"></label><label>Seconds<input id="sec${k}" type="number" min="0" max="59" value="${x.seconds%60}" onchange="setLength(${k})"></label></div>
+ <div class="row"><button aria-label="Move up" onclick="moveItem(${k},-1)" ${k?'':'disabled'}>↑</button><button aria-label="Move down" onclick="moveItem(${k},1)" ${k<r.items.length-1?'':'disabled'}>↓</button><button onclick="removeItem(${k})">Remove</button></div></article>`).join('')+
+ btn('+ Add exercises',"go('add')",'gold')+(r.items.length?' '+btn('▶ Start routine',"startRoutine('"+r.id+"')",'gold'):'')
+}
+function addView(){
+ const r=routine()
+ if(!r)return routinesView()
+ return `<h2>Add to ${esc(r.name)}</h2>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}
+ <input id="findGear" type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterRoutineGear(this.value)">`+
+ library.map((list,g)=>`<div class="gearGroup"><h2>${groups[g]}</h2><div class="stationGrid">${list.map((name,k)=>`<div class="stationCard">${equipment(name)}<strong>${name}</strong><small>${muscleTargets(name).join(' · ')}</small><button class="gold" onclick="addExercise(library[${g}][${k}])">Add to routine</button></div>`).join('')}</div></div>`).join('')+
+ `<form onsubmit="event.preventDefault();addExercise(this.custom.value);this.reset()"><input name="custom" maxlength="100" placeholder="Custom exercise"><button>Add to routine</button></form>`+
+ btn('Done',"go('edit')",'gold')
+}
+function filterRoutineGear(query){
+ const words=query.toLowerCase().trim().split(/\s+/)
+ for(const group of document.querySelectorAll('.gearGroup')){
+  let shown=0
+  for(const card of group.querySelectorAll('.stationCard')){
+   card.hidden=!words.every(word=>card.textContent.replace('Add to routine','').toLowerCase().includes(word))
+   if(!card.hidden)shown++
+  }
+  group.hidden=!shown
+ }
+}

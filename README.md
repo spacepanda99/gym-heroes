@@ -8,7 +8,7 @@ Tap Pair phones on both. Type one phone's 6-digit code into the other. Either ph
 
 ## Gameplay
 
-Finish a station for 20 gold and 1 XP per started 15 seconds. Overlap the same exercise for +50% station XP and double base damage. A late join starts from the remaining seconds. Each timer can then be paused separately. The next boss appears every 1000 damage. Quests reset in Pacific time. Level up every 200 XP. Completed stations power the ultimate. Save each desired exercise from Log to build a routine in the order saved.
+Finish a station for 20 gold and 1 XP per started 15 seconds. Overlap the same exercise for +50% station XP and double base damage. A late join starts from the remaining seconds. Each timer can then be paused separately. The next boss appears every 1000 damage. Quests reset in Pacific time. Level up every 200 XP. Completed stations power the ultimate. Routines: create one, add equipment, reorder and set each length. Starting it runs the timers in order with a 15 second gap and shows what is next.
 
 ## Limits
 
