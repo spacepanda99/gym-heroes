@@ -3,7 +3,7 @@ const library = [
   ['Treadmill walk','Treadmill run','Incline walk','Treadmill intervals'],
   ['Stair climber','Stair intervals'],
   ['Seated row','Lat pulldown','Chest press','Smith machine bench press','Shoulder press','Leg press','Leg extension','Leg curl','Pec fly','Cable row','Ab crunch','Hip abduction','Hip adduction','Triceps press','Biceps curl','Back extension','Rear delt fly','Assisted pull-up','Assisted dip','Calf raise','Glute kickback','Cable face pull','Cable crossover','Torso rotation','Smith machine squat','Smith machine lunge','Hack squat','Cable pushdown','Cable woodchop','Hip thrust'],
-  ['Dumbbell press','Dumbbell row','Biceps curls','Bench press','Goblet squat','Lunges','Deadlift','Kettlebell swing','Triceps extensions','Dumbbell shoulder press','Lateral raise','Front raise','Hammer curl','Romanian deadlift','Bent-over row','Dumbbell fly','Incline dumbbell press','Dumbbell shrug','Split squat','Dumbbell step-up','Farmer carry','Kettlebell deadlift','Kettlebell squat','Barbell curl','Barbell row','EZ-bar curl'],
+  ['One-arm dumbbell row (bench-supported)','Barbell curl','Dumbbell press','Dumbbell row','Biceps curls','Bench press','Goblet squat','Lunges','Deadlift','Kettlebell swing','Triceps extensions','Dumbbell shoulder press','Lateral raise','Front raise','Hammer curl','Romanian deadlift','Bent-over row','Dumbbell fly','Incline dumbbell press','Dumbbell shrug','Split squat','Dumbbell step-up','Farmer carry','Kettlebell deadlift','Kettlebell squat','Barbell row','EZ-bar curl'],
   ['Rowing machine','Bike','Elliptical','Arc trainer','Recumbent bike','Spin bike','Arm bike','Indoor walk','Jump rope','Battle ropes']
 ]
 function equipment(name=''){
@@ -36,6 +36,8 @@ function equipment(name=''){
     art=line('15 44C42 -53 111 88 63 75S18 12 98 30',cyan,5)+line('15 44l-4 19M98 30l12 8',gold,8)
   }else if(is(/smith|bench press/)){
     art=base+line('28 74V9H92V74')+line('32 72V12H88V72',rim,2)+bar(60,27,1,0)+(is(/squat|lunge/)?'':line('42 74V60H85V74')+block(32,52,62,9,pad,cyan))
+  }else if(is(/one-arm dumbbell row/)){
+    art=line('30 46L22 75M90 46L98 75M17 75H31M89 75H104')+block(10,36,100,12,pad,cyan)+line('14 39H106',rim,2)+bar(60,63,.65,-7)
   }else if(library[3].some(v=>v.toLowerCase()===n)||is(/dumbbell|barbell/)){
     art=is(/barbell|ez-bar|deadlift/)?bar(60,44,1.28,-18):bar(44,29,.8,-21)+bar(76,58,.8,-21)
   }else if(is(/leg press|hack squat/)){

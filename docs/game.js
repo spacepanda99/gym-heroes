@@ -14,13 +14,18 @@ function stats(s,i,now){
  const p=s.heroes[i]
  return {log,xp,lv,stage,hp:1000-dmg%1000,missions,p,energy:Math.min(100,log.length*20-p.ults*100),coins:log.length*20+p.gold-p.items.reduce((v,n)=>v-0+50*(n+1),0)}
 }
+function sessionFields(row){
+ const {sessionId,routineName}=row
+ if(typeof sessionId!=='string'||!sessionId||sessionId.length>64||typeof routineName!=='string'||!routineName.trim())return {}
+ return {sessionId,routineName:routineName.slice(0,60)}
+}
 function update(s,b,now){
  const {i,op,id,name,seconds,notes}=b
  if(![0,1].includes(i))throw Error()
  s.active??=[null,null];s.log??=[]
  s.heroes??=[0,1].map(()=>({gold:0,items:[],wear:[],ults:0,claims:[],routines:[]}))
  s.hq??=[0,0,0,0,0]
- const restoring=op==="restore"&&!s.log.length&&Array.isArray(b.rows);if(restoring)s.log=b.rows.map(r=>{if(![0,1].includes(r.i)||typeof r.name!=="string"||typeof r.notes!=="string"||![r.end,r.xp,r.seconds,r.damage,r.elapsed].every(Number.isFinite))throw Error();return {id:crypto.randomUUID(),i:r.i,name:r.name,notes:r.notes,seconds:r.seconds,elapsed:r.elapsed,end:r.end,xp:r.xp,damage:r.damage,team:!!r.team}})
+ const restoring=op==="restore"&&!s.log.length&&Array.isArray(b.rows);if(restoring)s.log=b.rows.map(r=>{if(![0,1].includes(r.i)||typeof r.name!=="string"||typeof r.notes!=="string"||![r.end,r.xp,r.seconds,r.damage,r.elapsed].every(Number.isFinite))throw Error();return {id:crypto.randomUUID(),i:r.i,name:r.name,notes:r.notes,seconds:r.seconds,elapsed:r.elapsed,end:r.end,xp:r.xp,damage:r.damage,team:!!r.team,...sessionFields(r)}})
  function finish(j){
  const a=s.active[j]
  a.elapsed=Math.min(a.seconds*1000,a.elapsed+(a.start?now-a.start:0))
@@ -44,7 +49,7 @@ function update(s,b,now){
  const a=s.active[i],other=s.active[1-i],st=stats(s,i,now),{p,coins,missions}=st,n=b.n
  if(op==='join'&&!a&&other?.start)s.active[i]={name:other.name,notes:'',seconds:Math.max(1,Math.ceil((other.seconds*1000-other.elapsed-now+other.start)/1000)),start:now,elapsed:0,i,id:crypto.randomUUID()}
  if(op==='start'&&!a&&typeof name==='string'&&name.trim()&&name.length<=100&&typeof notes==='string'&&notes.length<=200&&Number.isInteger(seconds)&&seconds>=5&&seconds<=7200)
- s.active[i]={name,notes,seconds,start:now,elapsed:0,i,id:crypto.randomUUID()}
+ s.active[i]={...sessionFields(b),name,notes,seconds,start:now,elapsed:0,i,id:crypto.randomUUID()}
  if(a&&a.id===id){
  if(op==='pause'&&a.start){a.elapsed+=now-a.start;a.start=0}
  if(op==='resume'&&!a.start)a.start=now

@@ -105,7 +105,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=de0734964fd6800"></script><script src="./presence.js?v=de0734964fd6800"></script><script src="./art.js?v=de0734964fd6800"></script><script src="./equipment.js?v=de0734964fd6800"></script><script src="./routines.js?v=de0734964fd6800"></script><script src="./music.js?v=de0734964fd6800"></script><script type="module">import * as game from "./game.js?v=de0734964fd6800"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=0bffab053c70382"></script><script src="./presence.js?v=0bffab053c70382"></script><script src="./art.js?v=0bffab053c70382"></script><script src="./equipment.js?v=0bffab053c70382"></script><script src="./routines.js?v=0bffab053c70382"></script><script src="./music.js?v=0bffab053c70382"></script><script type="module">import * as game from "./game.js?v=0bffab053c70382"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -170,7 +170,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='de0734964fd6800'
+const installedRelease='0bffab053c70382'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -344,9 +344,7 @@ function render(){
  else if(page==='add')html+=addView()
  else {
  html+='<h2>'+names[i]+' · '+xp+' XP</h2>'+btn('Dashboard',"go('Dashboard')")
- html+=log.map((l,j)=>{
- return `<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b><p>${btn('Repeat','repeatStation('+j+')')}</p></article>`
- }).join('')||'Finish a station to record your first workout.'
+ html+=sessionLog(log)
  }
  if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('Create routine','createRoutine()','plain')
  panel.innerHTML=html;showFlow();if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
@@ -356,6 +354,25 @@ function render(){
 }
 let played
 function beginRest(sec){rest=Date.now()+sec*1000;$('#rest')?.remove();document.body.insertAdjacentHTML('beforeend','<button id="rest" onclick="rest=0;this.remove()">Rest</button>')}
+function sessionLog(log){
+ const sessions=new Map()
+ log.forEach((l,j)=>{
+  const key=l.sessionId||j
+  if(!sessions.has(key))sessions.set(key,{name:l.routineName||l.name,end:l.end,xp:0,elapsed:0,entries:[]})
+  const group=sessions.get(key)
+  group.xp+=l.xp
+  group.elapsed+=l.elapsed
+  group.entries.push({l,j})
+ })
+ return [...sessions.values()].map(group=>{
+  const count=group.entries.length
+  return `<article><details class="sessionLog"><summary><b>+${group.xp} XP</b>${esc(group.name)}
+  <small>${new Date(group.end).toLocaleString()} · ${count} exercise${count===1?'':'s'} · ${time(group.elapsed)}</small></summary>
+  ${group.entries.reverse().map(({l,j})=>{
+ return `<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b><p>${btn('Repeat','repeatStation('+j+')')}</p></article>`
+  }).join('')}</details></article>`
+ }).join('')||'Finish a station to record your first workout.'
+}
 function dashboard(log){
  const number=(l,k)=>+(l.notes.match(new RegExp('([0-9.]+) '+k))?.[1]||0)
  const total=f=>log.reduce((v,l)=>v+f(l),0)
@@ -363,7 +380,7 @@ function dashboard(log){
  const minutes=days.map(d=>log.filter(l=>day(l.end)===d).reduce((v,l)=>v+l.elapsed/60000,0))
  const used=log.filter(l=>s.now-l.end<86400000).flatMap(l=>muscleTargets(l.name))
  const next=library[2].find(n=>!muscleTargets(n).some(m=>used.includes(m)))
- return '<h2>Training report</h2><article>'+Math.round(total(l=>l.elapsed)/60000)+' min · '+total(l=>number(l,'mi')).toFixed(1)+' mi · '+total(l=>number(l,'lb')*number(l,'sets')*number(l,'reps'))+' lb lifted<br>'+new Set(log.map(l=>day(l.end))).size+' training days</article><h2>Last 28 days</h2><div class="calendar">'+days.map((d,k)=>`<span class="${minutes[k]?'selected':''}">${d.slice(-2)}</span>`).join('')+'</div>'+[0,1,2,3].map(k=>bars('Week '+(k+1)+' · min',Math.round(minutes.slice(7*k,7*k+7).reduce((a,b)=>a+b,0)),Math.max(60,Math.ceil(Math.max(...minutes)*7)))).join('')+'<h2>Last 7 days · minutes</h2>'+minutes.slice(-7).map((v,k)=>bars(days[21+k],Math.round(v),Math.max(30,Math.ceil(Math.max(...minutes))))).join('')+'<article>Training suggestion · '+(next?next+' targets an area outside your last 24 hours.':'Take a recovery day.')+' Rest if you feel sore.</article><h2>Personal bests</h2>'+[...new Set(log.map(l=>l.name))].map(n=>{let rows=log.filter(l=>l.name===n);return '<article>'+esc(n)+' · '+time(Math.max(...rows.map(l=>l.elapsed)))+' · '+Math.max(...rows.map(l=>number(l,'lb')))+' lb'+muscles(n)+'</article>'}).join('')
+ return '<h2>Training report · '+total(l=>l.xp)+' XP</h2>'+sessionLog(log)+'<article>'+Math.round(total(l=>l.elapsed)/60000)+' min · '+total(l=>number(l,'mi')).toFixed(1)+' mi · '+total(l=>number(l,'lb')*number(l,'sets')*number(l,'reps'))+' lb lifted<br>'+new Set(log.map(l=>day(l.end))).size+' training days</article><h2>Last 28 days</h2><div class="calendar">'+days.map((d,k)=>`<span class="${minutes[k]?'selected':''}">${d.slice(-2)}</span>`).join('')+'</div>'+[0,1,2,3].map(k=>bars('Week '+(k+1)+' · min',Math.round(minutes.slice(7*k,7*k+7).reduce((a,b)=>a+b,0)),Math.max(60,Math.ceil(Math.max(...minutes)*7)))).join('')+'<h2>Last 7 days · minutes</h2>'+minutes.slice(-7).map((v,k)=>bars(days[21+k],Math.round(v),Math.max(30,Math.ceil(Math.max(...minutes))))).join('')+'<article>Training suggestion · '+(next?next+' targets an area outside your last 24 hours.':'Take a recovery day.')+' Rest if you feel sore.</article><h2>Personal bests</h2>'+[...new Set(log.map(l=>l.name))].map(n=>{let rows=log.filter(l=>l.name===n);return '<article>'+esc(n)+' · '+time(Math.max(...rows.map(l=>l.elapsed)))+' · '+Math.max(...rows.map(l=>number(l,'lb')))+' lb'+muscles(n)+'</article>'}).join('')
 }
 function bodyPanel(){return '<h2>Private progress</h2><small>Stored only in this browser under the selected hero. Anyone using this browser may see your check-ins.</small><form onsubmit="record(event)"><label>Weight · lb<input type="number" step=".1" min="1" name="weight"></label><label>Waist · inches<input type="number" step=".1" min="1" name="waist"></label><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><button class="gold">Save check-in</button></form><div id="photos"></div>'}
 function localDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('gym-heroes-private',1);r.onupgradeneeded=()=>r.result.createObjectStore('entries',{keyPath:'id'});r.onsuccess=()=>resolve(r.result.transaction('entries','readwrite').objectStore('entries'));r.onerror=reject})}
@@ -546,4 +563,7 @@ button{overflow-wrap:anywhere}
 .timePick .saveTime{font-size:14px;color:#74edff;background:#102238;border:1px solid #296382;padding:8px;width:100%;min-height:38px}
 #addMusic summary,.spotifyLibrary{display:block;margin:12px 0 4px;color:#73e7ff;font-size:15px}
 #playlists button:first-child{text-align:left}
+.sessionLog summary{cursor:pointer;min-height:44px;font-weight:800;overflow-wrap:anywhere}
+.sessionLog summary b{float:right;margin-left:8px;color:#ffd04a}
+.sessionLog summary small{display:block;clear:both;padding-top:6px;font-weight:500}
 </style>

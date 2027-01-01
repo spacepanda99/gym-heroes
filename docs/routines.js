@@ -109,7 +109,7 @@ function setLength(k){
 function startRoutine(id){
  const r=myLists().find(r=>r.id===id)
  if(!r?.items.length)return toast('Add an exercise first')
- setRun({name:r.name,items:r.items.map(x=>({...x})),pos:0,station:null})
+ setRun({sessionId:crypto.randomUUID(),name:r.name,items:r.items.map(x=>({...x})),pos:0,station:null})
  startNext()
  const path=routineMusic(id)
  if(path)playMusic(path,true)
@@ -117,7 +117,7 @@ function startRoutine(id){
 function startNext(){
  gapEnd=0;rest=0;$('#rest')?.remove()
  const item=run?.items[run.pos]
- if(item)sync('start',{name:item.name,notes:'',seconds:item.seconds})
+ if(item)sync('start',{sessionId:run.sessionId,routineName:run.name,name:item.name,notes:'',seconds:item.seconds})
 }
 function endRoutine(){setRun(null);page='Workout';render()}
 // Called after every sync: follows the station in progress and moves on once it is logged.
@@ -174,17 +174,23 @@ function addView(){
  const r=routine()
  if(!r)return routinesView()
  return `<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onfocus="this.select()" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<div class="flowBar"><div id="flow">${flowChart(r.items)}</div><div class="flowFoot"><small><span id="flowTotal">${total(r.items)}</span> total</small>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}</div></div>
- <input id="findGear" type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterRoutineGear(this.value)">`+
+ <div class="row"><button type="button" onclick="showRoutineGear('')">All exercises</button><button type="button" onclick="showRoutineGear('Free weights')">Free weights</button></div>
+ <input id="findGear"  type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterRoutineGear(this.value)">`+
  library.map((list,g)=>`<div class="gearGroup"><h2>${groups[g]}</h2><div class="stationGrid">${list.map((name,k)=>`<div class="stationCard">${equipment(name)}<strong>${name}</strong><small>${muscleTargets(name).join(' · ')}</small>${timeInputs()}${g===0?'<button onclick="this.parentElement.querySelector(\'.addMin\').value=15;this.parentElement.querySelector(\'.addSec\').value=0">15 min</button>':''}<button class="gold"  onclick="addExercise(library[${g}][${k}],pickedSeconds(this.parentElement))">Add to routine</button></div>`).join('')}</div></div>`).join('')+
  `<form onsubmit="event.preventDefault();addExercise(this.custom.value,pickedSeconds(this));this.reset();putTime(this,defaultSeconds())"><input name="custom" maxlength="100" placeholder="Custom exercise">${timeInputs()}<button>Add to routine</button></form>`+
  btn('Done',"go('edit')",'gold')
 }
+function showRoutineGear(query){
+ document.querySelector('#findGear').value=query
+ filterRoutineGear(query)
+}
 function filterRoutineGear(query){
  const words=query.toLowerCase().trim().split(/\s+/)
  for(const group of document.querySelectorAll('.gearGroup')){
+  const category=group.querySelector('h2').textContent.toLowerCase()
   let shown=0
   for(const card of group.querySelectorAll('.stationCard')){
-   card.hidden=!words.every(word=>card.querySelector('strong').textContent.concat(' ',card.querySelector('small').textContent).toLowerCase().includes(word))
+   card.hidden=!words.every(word=>category.includes(word)||card.querySelector('strong').textContent.concat(' ',card.querySelector('small').textContent).toLowerCase().replaceAll('-',' ').includes(word.replaceAll('-',' ').replace(/^curls$/,'curl')))
    if(!card.hidden)shown++
   }
   group.hidden=!shown
