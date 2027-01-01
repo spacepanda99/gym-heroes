@@ -7,18 +7,21 @@ function spotifyPath(link){
 }
 function showPlaylists(){
  const box=document.querySelector('#playlists')
- box.replaceChildren(...playlists().map((p,k)=>{
+ const list=playlists()
+ box.replaceChildren(...list.map((p,k)=>{
   const row=document.createElement('div'),play=document.createElement('button'),remove=document.createElement('button')
   row.className='row'
-  play.textContent='▶ '+p.name
+  const title=p.name==='Squad playlist'&&p.path===squadPlaylist?'Spotify playlist '+(k+1):p.name
+  play.textContent='▶ '+title
   play.onclick=()=>playMusic(p.path)
   remove.textContent='✕'
   remove.className='remove'
-  remove.setAttribute('aria-label','Remove '+p.name)
+  remove.setAttribute('aria-label','Remove '+title)
   remove.onclick=()=>removePlaylist(k)
   row.append(play,remove)
   return row
  }))
+ if(!list.length)box.textContent='No playlists saved on this device yet.'
 }
 function playMusic(path){
  const frame=document.querySelector('#spotify')
@@ -36,6 +39,7 @@ function addPlaylist(form){
  list.push({path,name:form.playlist.value.trim()||'Playlist '+(list.length+1)})
  localStorage.setItem(musicStore,JSON.stringify(list))
  form.reset()
+ document.querySelector('#addMusic').open=false
  showPlaylists()
  playMusic(path)
 }

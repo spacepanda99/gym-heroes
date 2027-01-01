@@ -38,12 +38,12 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 <button id="pairHome" onclick="pairHomeAction()">Pair phones</button>
 <button id="gpsHome" onclick="openGps()">📍 GPS<small id="gpsSummary">Off</small></button>
 </div><header><div class="art"></div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Planet Fitness • Coos Bay, OR</small></header>
-<section><details id="music"><summary>🎵 Music</summary>
-<div id="playlists"></div>
+<section><details id="music"><summary>🎵 All playlists</summary>
+<div id="playlists"></div><a class="spotifyLibrary" href="https://open.spotify.com/collection/playlists" target="_blank" rel="noopener">Open my Spotify library ↗</a>
 <iframe id="spotify" title="Spotify player" hidden height="352" allow="autoplay; encrypted-media; clipboard-write"></iframe>
 <a id="openSpotify" target="_blank" rel="noopener" hidden>Open in Spotify for full songs ↗</a>
-<form onsubmit="event.preventDefault();addPlaylist(this)"><input name="link" aria-label="Spotify playlist link" placeholder="Paste a Spotify playlist link" autocomplete="off"><input name="playlist" aria-label="Playlist name" placeholder="Name it (optional)" maxlength="40" autocomplete="off"><button>Add playlist</button></form>
-<div role="alert" id="musicError"></div></details><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
+<details id="addMusic"><summary>+ Add playlist</summary><form onsubmit="event.preventDefault();addPlaylist(this)"><input name="link" aria-label="Spotify playlist link" placeholder="Paste a Spotify playlist link" autocomplete="off"><input name="playlist" aria-label="Playlist name" placeholder="Name it (optional)" maxlength="40" autocomplete="off"><button>Add playlist</button></form>
+<div role="alert" id="musicError"></div></details></details><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
 <dialog><h2>Invite your partner</h2>Send this private link to your partner. Anyone with it can view and control both profiles.<input readonly id="link"><button class="gold" onclick="copyLink(this)">Copy link</button><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
  <strong>⚡ THE AWESOME SQUAD</strong>
@@ -239,6 +239,7 @@ function chooseStation(k){
  galleryPosition=scrollY
  const f=$('#stationForm')
  f.reset()
+ putTime(f,defaultSeconds())
  f.exercise.value=library[group][k]||''
  $('#stationTitle').textContent=f.exercise.value||'Custom exercise'
  showExercise(f)
@@ -297,7 +298,7 @@ function render(){
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
  if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button><button class="plain" onclick="if(confirm('Discard this station?')){setRun(null);sync('cancel')}">Discard</button></div>`
  else if(page==='Workout')html+=resumeCard()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
- else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="30" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
+ else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b>${timeInputs('station')}<small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
  const hit=result
  html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${run?afterStation():btn('Next station',"go('Workout')",'gold')+btn('Rest 60s','beginRest(60)')+' '+btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"setRun(null);go('Log')")}</p></div>`
@@ -522,4 +523,12 @@ nav{gap:4px;margin-top:14px;flex-wrap:wrap}nav button{font-size:14px}header{alig
 .editName{font-size:23px;text-align:left;overflow-wrap:anywhere;border-color:#3186a4;width:100%;color:#88eeff}
 button{overflow-wrap:anywhere}
 @media(min-width:741px){#quickBar{padding:6px 14%;gap:10px}}
+</style>
+
+<style>
+.timePick{width:100%;min-width:0;margin:6px 0}
+.timePick select{display:block;width:100%;padding:8px 4px;font-size:18px;min-height:44px;text-align:center;cursor:pointer}
+.timePick .saveTime{font-size:14px;color:#74edff;background:#102238;border:1px solid #296382;padding:8px;width:100%;min-height:38px}
+#addMusic summary,.spotifyLibrary{display:block;margin:12px 0 4px;color:#73e7ff;font-size:15px}
+#playlists button:first-child{text-align:left}
 </style>

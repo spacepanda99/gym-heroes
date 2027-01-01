@@ -7,7 +7,7 @@ function setRun(next){run=next;gapEnd=0;if(run)localStorage.setItem(runStore(),J
 const myLists=()=>s.heroes[i].lists||[]
 const routine=()=>myLists().find(r=>r.id===editing)
 const duration=sec=>time(sec*1000)
-const total=items=>Math.round(items.reduce((v,x)=>v+x.seconds,0)/60)
+const total=items=>duration(items.reduce((v,x)=>v+x.seconds,0))
 const attr=t=>esc(t).replaceAll('"','&quot;')
 function saveLists(redraw=true){sync('routines',{lists:myLists()});if(redraw)render()}
 function createRoutine(){
@@ -35,7 +35,40 @@ function pickedSeconds(box){
  const sec=Math.round((+box.querySelector('.addMin').value||0)*60+(+box.querySelector('.addSec').value||0))
  return Math.min(7200,Math.max(5,sec))
 }
-const timeInputs=()=>'<div class="addTime"><label>Min<input class="addMin" type="number" inputmode="numeric" min="0" max="120" value="30"></label><label>Sec<input class="addSec" type="number" inputmode="numeric" min="0" max="59" value="0"></label></div>'
+function defaultSeconds(){
+ const value=Number(localStorage.getItem('gym:duration:'+i))
+ return Number.isInteger(value)&&value>=5&&value<=7200?value:1800
+}
+function timeInputs(mode='add',seconds=defaultSeconds(),k=0){
+ const edit=mode==='edit',station=mode==='station'
+ function select(min){
+  const field=min?'minutes':'seconds'
+  const value=min?Math.floor(seconds/60):seconds%60
+  const options=Array.from({length:min?121:60},(_,n)=>`<option value="${n}"${value===n?' selected':''}>${String(n).padStart(2,'0')}</option>`).join('')
+  return `<label>${mode==='add'?(min?'Min':'Sec'):(min?'Minutes':'Seconds')}<select class="${min?'addMin':'addSec'}" ${station?'name="'+field+'"':''} ${edit?'id="'+(min?'min':'sec')+k+'"':''} onchange="adjustTime(this${edit?','+k:''})">${options}</select></label>`
+ }
+ return `<div class="timePick" data-kind="${mode}"><div class="addTime">${select(true)}${select(false)}</div><button type="button" class="saveTime" onclick="saveTime(this)">Set as default</button></div>`
+}
+function putTime(box,seconds){
+ box.querySelector('.addMin').value=Math.floor(seconds/60)
+ box.querySelector('.addSec').value=seconds%60
+}
+function adjustTime(input,k){
+ const box=input.closest('.timePick')
+ putTime(box,pickedSeconds(box))
+ if(k!==undefined)setLength(k)
+}
+function saveTime(button){
+ const seconds=pickedSeconds(button.closest('.timePick'))
+ const old=defaultSeconds()
+ localStorage.setItem('gym:duration:'+i,String(seconds))
+ for(const box of document.querySelectorAll('.timePick[data-kind="add"]')){
+  if(pickedSeconds(box)===old)putTime(box,seconds)
+ }
+ toast('Default time saved · '+duration(seconds))
+ button.textContent='✓ Saved · '+duration(seconds)
+ setTimeout(()=>button.textContent='Set as default',1800)
+}
 function flowChart(items){
  if(!items.length)return '<small>Your routine will build here as you add exercises.</small>'
  return '<ol>'+items.map((x,k)=>`<li><b>${k+1}</b><span>${esc(x.name)}</span><time>${duration(x.seconds)}</time></li>`).join('')+'</ol>'
@@ -123,24 +156,24 @@ function resumeCard(){
  return `<article><small>${esc(run.name)} in progress</small><strong>Next: ${esc(next.name)} · ${duration(next.seconds)}</strong>${btn('Continue routine','startNext()','gold')} ${btn('End routine','endRoutine()','plain')}</article>`
 }
 function routinesView(){
- return '<h2>Routines</h2>'+resumeCard()+btn('+ Create routine','createRoutine()','gold')+(myLists().map(r=>`<article><button class="editName" onclick="nameRoutine('${r.id}')">${esc(r.name)} ✎</button><small>${r.items.length} exercises · ${total(r.items)} min</small><small>${r.items.map(x=>esc(x.name)).join(' → ')}</small><p>${btn('▶ Start',"startRoutine('"+r.id+"')",'gold')} ${btn('Edit',"editRoutine('"+r.id+"')")} ${btn('Delete',"deleteRoutine('"+r.id+"')",'plain')}</p></article>`).join('')||'<p>No routines yet.</p>')
+ return '<h2>Routines</h2>'+resumeCard()+btn('+ Create routine','createRoutine()','gold')+(myLists().map(r=>`<article><button class="editName" onclick="nameRoutine('${r.id}')">${esc(r.name)} ✎</button><small>${r.items.length} exercises · ${total(r.items)}</small><small>${r.items.map(x=>esc(x.name)).join(' → ')}</small><p>${btn('▶ Start',"startRoutine('"+r.id+"')",'gold')} ${btn('Edit',"editRoutine('"+r.id+"')")} ${btn('Delete',"deleteRoutine('"+r.id+"')",'plain')}</p></article>`).join('')||'<p>No routines yet.</p>')
 }
 function editView(){
  const r=routine()
  if(!r)return routinesView()
- return `${btn('‹ Routines',"go('Routines')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label><small><span id="routineTotal">${total(r.items)}</span> min total</small>`+
+ return `${btn('‹ Routines',"go('Routines')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label><small><span id="routineTotal">${total(r.items)}</span> total</small>`+
  r.items.map((x,k)=>`<article><div class="routineRow"><div class="routineArt">${equipment(x.name)}</div><strong>${k+1}. ${esc(x.name)}</strong></div>
- <div class="row"><label>Minutes<input id="min${k}" type="number" min="0" max="120" value="${Math.floor(x.seconds/60)}" onchange="setLength(${k})"></label><label>Seconds<input id="sec${k}" type="number" min="0" max="59" value="${x.seconds%60}" onchange="setLength(${k})"></label></div>
+ ${timeInputs('edit',x.seconds,k)}
  <div class="row"><button aria-label="Move up" onclick="moveItem(${k},-1)" ${k?'':'disabled'}>↑</button><button aria-label="Move down" onclick="moveItem(${k},1)" ${k<r.items.length-1?'':'disabled'}>↓</button><button onclick="removeItem(${k})">Remove</button></div></article>`).join('')+
  btn('+ Add exercises',"go('add')",'gold')+(r.items.length?' '+btn('▶ Start routine',"startRoutine('"+r.id+"')",'gold'):'')
 }
 function addView(){
  const r=routine()
  if(!r)return routinesView()
- return `<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onfocus="this.select()" onchange="renameRoutine(this.value)"></label><div class="flowBar"><div id="flow">${flowChart(r.items)}</div><div class="flowFoot"><small><span id="flowTotal">${total(r.items)}</span> min total</small>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}</div></div>
+ return `<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onfocus="this.select()" onchange="renameRoutine(this.value)"></label><div class="flowBar"><div id="flow">${flowChart(r.items)}</div><div class="flowFoot"><small><span id="flowTotal">${total(r.items)}</span> total</small>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}</div></div>
  <input id="findGear" type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterRoutineGear(this.value)">`+
  library.map((list,g)=>`<div class="gearGroup"><h2>${groups[g]}</h2><div class="stationGrid">${list.map((name,k)=>`<div class="stationCard">${equipment(name)}<strong>${name}</strong><small>${muscleTargets(name).join(' · ')}</small>${timeInputs()}${g===0?'<button onclick="this.parentElement.querySelector(\'.addMin\').value=15;this.parentElement.querySelector(\'.addSec\').value=0">15 min</button>':''}<button class="gold"  onclick="addExercise(library[${g}][${k}],pickedSeconds(this.parentElement))">Add to routine</button></div>`).join('')}</div></div>`).join('')+
- `<form onsubmit="event.preventDefault();addExercise(this.custom.value,pickedSeconds(this));this.reset()"><input name="custom" maxlength="100" placeholder="Custom exercise">${timeInputs()}<button>Add to routine</button></form>`+
+ `<form onsubmit="event.preventDefault();addExercise(this.custom.value,pickedSeconds(this));this.reset();putTime(this,defaultSeconds())"><input name="custom" maxlength="100" placeholder="Custom exercise">${timeInputs()}<button>Add to routine</button></form>`+
  btn('Done',"go('edit')",'gold')
 }
 function filterRoutineGear(query){
