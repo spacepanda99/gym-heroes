@@ -1,4 +1,15 @@
 # Gym Heroes
-Run with Node 24 using `node server.mjs` and visit http://localhost:3000. PORT overrides the default. Use a trusted network or private HTTPS host. Select a hero then Connect partner to share a private room link with the other phone. Both devices need the same reachable server. Anyone holding the link controls both profiles. The browser remembers the latest room. Keep the link for recovery.
 
-Single process prototype, JSON files under rooms/ require persistent storage. No accounts, offline edits, or background alerts. The server reconciles expired countdowns on the next request. Matching exercise names with any active overlap unlock a station-wide bonus. One XP per started 15 seconds, 200 XP per level. Boss health cycles every 1000 damage.
+Run with Node 24 using `node server.mjs` on a trusted host. PORT defaults to 3000. Run `node test.mjs` to check team joins, XP, rest, progression and history restore. The local server stores each squad in a private rooms/ file. Use one process. The hosted Worker uses a D1 DB binding and migrations from drizzle/. Build with node build.mjs after configuring .openai/hosting.json.
+
+## Pairing
+
+Both accounts must have access to the hosted Site. Pick Mike or Vickie and use Connect partner to share the private invite URL. Both players can control both profiles. Save this URL to reconnect after clearing browser storage. The site remembers the most recent squad per browser. On a new device or standalone browser, reopen the invite URL to use the same squad. Use More → Export log to migrate completed stations to an empty squad. Purchases and local check-ins are excluded.
+
+## Gameplay
+
+Finish a station for 20 gold and 1 XP per started 15 seconds. Overlap the same exercise for +50% station XP and double base damage. A late join starts from the remaining seconds. Each timer can then be paused separately. The next boss appears every 1000 damage. Quests reset in Pacific time. Level up every 200 XP. Completed stations power the ultimate. Save each desired exercise from Log to build a routine in the order saved.
+
+## Limits
+
+Stay online. Keep the app open for timers, high fives, challenges, sound and speech. The server reconciles expired stations on the next request. Check-ins and progress photos are device-local IndexedDB records shared by anyone with that browser profile. Audio and installation depend on browser support. The database stores each squad as one record. Long histories will eventually need pagination and separate rows.
