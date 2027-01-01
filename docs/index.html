@@ -33,12 +33,31 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 <main><header><div class="art"></div><div class="row" id="players"></div><button class="plain" onclick="invite()">⚡ Play together</button><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Saved on this device • Planet Fitness • Coos Bay, OR</small></header>
 <section><div id="error"></div><div id="panel">Loading your squad…</div></section></main>
 <dialog><h2>Shared device</h2>Open a second tab in this browser and select the other hero. Choose Join battle while the first timer runs. Separate phones have independent saves.<p><a style="color:cyan" href="./" target="_blank" rel="noopener">Open second tab</a></p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
+ <strong>⚡ THE AWESOME SQUAD</strong>
+ <h2 id="pickTitle">Choose your hero</h2>
+ <div class="grid" id="portraits"></div>
+ <p>We'll remember your choice in this browser. Tap the other hero on the home screen to switch.</p>
+</dialog>
+<style>
+#heroPick{width:min(94vw,560px);padding:clamp(16px,4vw,32px);text-align:center;border:1px solid #36cfff;border-radius:20px;background:radial-gradient(ellipse at top,#184d76,#071427 70%);box-shadow:0 12px 60px #008cff33}
+#heroPick::backdrop{background:#050e1d}
+#heroPick strong{color:#ffda36;letter-spacing:2px;font-size:14px}
+#heroPick h2{font-size:clamp(25px,6vw,38px);margin:10px 0 24px}
+#heroPick button{padding:0 0 10px;font-size:24px;border-color:#39dfff;background:#12365e}
+#heroPick button+button{border-color:#ff8868;background:#542637}
+#heroPick .fighter{max-width:100%;margin-bottom:10px;border:0}
+#heroPick p{color:#bacde4;font-size:14px;margin:22px auto 0;max-width:340px}
+</style>
 <script src="./art.js"></script><script src="./equipment.js"></script><script type="module">import * as game from "./game.js"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
 localStorage.gymHeroesRoom=key
-let i=+(who==='1'||(!who&&localStorage[key]==='1')),s,page='Workout',offset=0,busy=false,last='',group=0,result
+// Earlier versions wrote a default hero even before a user made a choice.
+const heroPreference='gym-heroes:chosen:'+key
+const savedHero=localStorage.getItem(heroPreference)
+let i=(!who && (savedHero==='0'||savedHero==='1'))?Number(savedHero):null,s,page='Workout',offset=0,busy=false,last='',group=0,result
 history.replaceState(null,'',location.pathname)
 function invite(){document.querySelector("dialog").showModal()}
 const groups=['Treadmill','Stair climber','Machines','Free weights','More cardio']
@@ -48,8 +67,13 @@ function time(ms){let n=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(
 function remaining(a){return a.seconds*1000-a.elapsed-(a.start?Date.now()+offset-a.start:0)}
 function tick(){if($('#joining')&&s?.active[1-i])$('#joining').textContent=time(remaining(s.active[1-i]));if($('#clock')&&s.active[i])$('#clock').textContent=time(remaining(s.active[i]))}
 function go(p,g){page=p;group=g;render();scrollTo(0,0)}
-function pick(j){if(busy)return setTimeout(()=>pick(j),120);i=j;localStorage[key]=j;go('Workout')}
+function pick(j){if(busy)return setTimeout(()=>pick(j),120);localStorage.setItem(heroPreference,String(j))
+ i=j;prevSec=undefined;plan=[];result=null
+ $('#heroPick').close()
+ if(!s){sync();return}
+ go(s.active[i]?'timer':'Workout')}
 async function sync(op='read',extra={}){
+ if(i===null)return
  if(busy){if(op!='read')setTimeout(()=>sync(op,extra),150);return}
  busy=true
  try{
@@ -84,7 +108,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='78e4c407b93f995'
+const installedRelease='8f849a92426461e'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -162,7 +186,7 @@ function runPlan(){plan=s.heroes[i].routines.map(id=>recents.find(l=>l.id===id))
 function advance(){rest=0;$('#rest')?.remove();let l=plan.shift();if(l)sync('start',{name:l.name,notes:l.notes,seconds:l.seconds});else go('Workout')}
 function bars(label,v,m){return `<article>${v>=m?'🏆 ':''}${label} · ${v} / ${m}<progress value="${v}" max="${m}"></progress></article>`}
 function render(){
- localStorage[key]=i
+
  const a=s.active[i],partner=s.active[1-i],{log,xp,stage,hp,lv,p,energy,missions,coins}=stats(s,i,s.now),level=j=>stats(s,j,s.now).lv
  recents=log
  if(s.message&&s.message.now>notice&&s.message.i!==i&&s.now-s.message.now<30000){
@@ -263,7 +287,11 @@ function showcase(){
  const {lv}=stats(s,i,s.now)
  return `<h2>Hero studio</h2><div class="studio">${heroFrame(i,false,3)}${heroFrame(i,true,3)}</div><div class="row"><small>Training • LV 1</small><small>Champion • ${lv>=5?'Equipped':'Unlocks at LV 5'}</small></div><p>At level 5, your hero wears champion armor in battle. Later ranks change the glow on your squad portrait.</p>`+btn('Preview Double Impact','attack({team:true},false,true)','gold')+btn('Preview solo attack','attack({i},false,true)')+btn('Play intro','intro()')
 }
-if(!sessionStorage.intro&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.intro=1;intro()}
+if(i===null){
+ $('#portraits').innerHTML=names.map((n,j)=>`<button aria-label="Play as ${n}" onclick="pick(${j})">${heroFrame(j,false)}${n}</button>`).join('')
+ $('#heroPick').showModal()
+ sessionStorage.intro=1
+}else if(!sessionStorage.intro&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.intro=1;intro()}
 </script>
 <div id="toast" hidden></div>
 <style>
