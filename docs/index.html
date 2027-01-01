@@ -31,8 +31,14 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 @media(max-width:740px){main{display:block;max-width:510px}section{padding:12px}.compact header{display:none}.art{max-height:365px;max-width:297px;margin:auto}header{padding-bottom:0}.boss{aspect-ratio:5}.tile span{font-size:16px}}
 .routineRow{display:flex;gap:10px;align-items:center;text-align:left}.routineArt{flex:0 0 92px}.routineArt.big{max-width:180px;margin:auto}.routineName,#findGear{width:100%}.gearGroup[hidden]{display:none}.stationCard button{margin-top:auto;width:100%;font-size:15px;padding:10px 4px}.nextUp strong,.nextUp b{display:block}
 </style>
+<style>#music{border:1px solid #35608a;border-radius:10px;padding:10px;margin-bottom:12px}#music summary{cursor:pointer;font-weight:900;font-style:italic}#music form{display:grid;gap:8px;margin-top:10px}#playlists .row{margin-top:8px}#playlists .remove{flex:0 0 52px}#spotify{width:100%;border:0;border-radius:12px;margin-top:10px}#spotify[hidden]{display:none}#openSpotify{color:#56ecff}#musicError{color:#ffad91}</style>
 <main><header><div class="art"></div><div class="row" id="players"></div><button class="gold" id="pairHome" onclick="pairHomeAction()">Pair phones</button><div class="presence" role="status">● Not paired</div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Saved on this device • Planet Fitness • Coos Bay, OR</small></header>
-<section><div id="error"></div><div id="panel">Loading your squad…</div></section></main>
+<section><details id="music"><summary>🎵 Music</summary>
+<div id="playlists"></div>
+<iframe id="spotify" title="Spotify player" hidden height="352" allow="autoplay; encrypted-media; clipboard-write"></iframe>
+<a id="openSpotify" target="_blank" rel="noopener" hidden>Open in Spotify for full songs ↗</a>
+<form onsubmit="event.preventDefault();addPlaylist(this)"><input name="link" aria-label="Spotify playlist link" placeholder="Paste a Spotify playlist link" autocomplete="off"><input name="playlist" aria-label="Playlist name" placeholder="Name it (optional)" maxlength="40" autocomplete="off"><button>Add playlist</button></form>
+<div role="alert" id="musicError"></div></details><div id="error"></div><div id="panel">Loading your squad…</div></section></main>
 <dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
  <strong>⚡ THE AWESOME SQUAD</strong>
  <h2 id="pickTitle">Choose your hero</h2>
@@ -75,7 +81,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=4d0208a766f92fb"></script><script src="./presence.js?v=4d0208a766f92fb"></script><script src="./art.js?v=4d0208a766f92fb"></script><script src="./equipment.js?v=4d0208a766f92fb"></script><script src="./routines.js?v=4d0208a766f92fb"></script><script type="module">import * as game from "./game.js?v=4d0208a766f92fb"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=997f35e00038c64"></script><script src="./presence.js?v=997f35e00038c64"></script><script src="./art.js?v=997f35e00038c64"></script><script src="./equipment.js?v=997f35e00038c64"></script><script src="./routines.js?v=997f35e00038c64"></script><script src="./music.js?v=997f35e00038c64"></script><script type="module">import * as game from "./game.js?v=997f35e00038c64"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -140,14 +146,14 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='4d0208a766f92fb'
+const installedRelease='997f35e00038c64'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
    ['Workout','Log','Quests','Dashboard','HQ','More','Shop','Studio','Routines'].includes(screen)
 }
 function applyRelease(){
- if(refreshing||!s||document.hidden||document.querySelector('dialog[open], .scene')||!navigator.onLine)return
+ if(refreshing||!s||document.hidden||document.querySelector('dialog[open], .scene, #music[open]')||!navigator.onLine)return
  if(!readyForUpdate(s.release,installedRelease,page,s.active[i],run&&run.pos<run.items.length?1:0,rest))return
  // Avoid repeated refreshes during a partial rollout.
  const lastAttempt=Number(sessionStorage.gymUpdate||0)
