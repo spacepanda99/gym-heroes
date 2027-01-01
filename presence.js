@@ -67,7 +67,7 @@ function showPresence(){
  el.dataset.live=status
  el.textContent=(status==='together'?'⚡ ':'● ')+message+(here()&&status!=='together'?' · You’re checked in':'')
  }
- document.querySelector('#gpsSummary').textContent=here()?(automatic?'Checked in':'Manual check-in'):!automatic?'Off':gpsStatus.includes('blocked')?'Blocked':gpsStatus.startsWith('Outside')?'On · Away':gpsStatus.startsWith('Checking')?'Checking…':'No fix'
+ document.querySelector('#gpsSummary').textContent=here()?(automatic?'Checked in':'Manual'):!automatic?'Off':gpsStatus.includes('blocked')?'Blocked':gpsStatus.startsWith('Outside')?'Away':gpsStatus.startsWith('Checking')?'Checking…':'No fix'
  document.querySelector('#gpsToggle').checked=automatic
  document.querySelector('#gpsStatus').textContent=automatic?gpsStatus:here()?'Manually checked in':'Automatic check-in off'
  document.querySelector('#checkin').textContent=automatic?(here()?'Check out & turn off GPS':'Switch to manual check-in'):here()?'Check out':'Check in for 2 hours'
@@ -75,7 +75,8 @@ function showPresence(){
  const live=status!=='away'
  const numeric=/^\d{10}$/.test(pair)
  const action=document.querySelector('#pairHome')
- action.textContent=live?'Pairing settings':i===0?'Generate code':'Enter Mike’s code'
+ action.textContent=status==='together'?'⚡ Together':live?'● Connected':i===0?'Generate code':'Enter Mike’s code'
+ action.setAttribute?.('data-live',status)
  document.querySelector('#pairAction').hidden=i!==0||live
  document.querySelector('#pairAction').textContent=numeric?'Generate a new code':'Generate code'
  document.querySelector('#pairCode').hidden=!numeric||live

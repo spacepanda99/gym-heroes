@@ -30,9 +30,15 @@ header{background:#050e1d;text-align:center;padding-bottom:16px}.art,.boss,.batt
 section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;background:#122846;border:1px solid #35608a;padding:12px;border-radius:7px;min-width:0;cursor:pointer}button,h2,strong{font-weight:950;font-style:italic;letter-spacing:-.5px}button:hover,.selected{border-color:#19ecff;background-color:#06496a;box-shadow:inset 0 0 12px #00ddff44}button:active{transform:scale(.97)}.row,nav{display:flex;gap:8px}.row>*,nav>*{flex:1}header .row{margin:0 14px}small,label{display:block;font:600 13px system-ui;color:#a6bed8;margin:6px 0}b,.selected{color:#56ecff}h2{margin:14px 0;font-size:26px}nav{margin-bottom:16px}nav button{padding:11px 3px}.gold{background:linear-gradient(#ffed37,#ffb300)!important;color:#100e04;border:1px solid #fff58a;font-size:21px;width:100%;margin:12px 0;box-shadow:0 3px #ae6200}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background-image:url(gear.png);background-size:665% auto;aspect-ratio:1.64;display:flex;align-items:end;justify-content:center;padding:0;border-color:#28cef9;overflow:hidden}.tile span{background:linear-gradient(transparent,#040f22 42%);padding:20px 0 6px;width:100%;font-size:18px}.plain{background:none;border:none;color:#7feaff}.box,article{padding:13px;background:#102440;border-left:3px solid #12daf6;margin:10px 0}input,select{width:100%;margin-top:5px}progress{width:100%;accent-color:#00dafa}#clock{margin:24px auto;width:235px;height:235px;border-radius:50%;border:8px solid cyan;box-shadow:0 0 30px #04cffa55;display:grid;place-items:center;font:bold italic 62px system-ui}.center{text-align:center}#error{color:orange}article{overflow-wrap:anywhere}dialog{background:#112442;color:white;border:1px solid cyan;width:min(400px,95%)}dialog::backdrop{background:#000b}
 @media(max-width:740px){main{display:block;max-width:510px}section{padding:12px}.compact header{display:none}.art{max-height:365px;max-width:297px;margin:auto}header{padding-bottom:0}.boss{aspect-ratio:5}.tile span{font-size:16px}}
 </style>
-<main><header><div class="art"></div><div class="row" id="players"></div><button class="gold" id="pairHome" onclick="pairHomeAction()">Pair phones</button><button id="gpsHome" onclick="openGps()"><span>📍 GPS Check-in</span><small id="gpsSummary">Off</small></button><div class="presence" role="status">● Not paired</div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Saved on this device • Planet Fitness • Coos Bay, OR</small></header>
+<main><div id="quickBar">
+<div id="players"></div>
+<button id="pairHome" onclick="pairHomeAction()">Pair phones</button>
+<button id="gpsHome" onclick="openGps()">📍 GPS<small id="gpsSummary">Off</small></button>
+</div><header><div class="art"></div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Saved on this device • Planet Fitness • Coos Bay, OR</small></header>
 <section><div id="error"></div><div id="panel">Loading your squad…</div></section></main>
 <dialog><h2>Your squad</h2>Your hero and workout history stay in this browser. Phone pairing shares presence only. Workout logs and battles are local.<form method="dialog"><button>Close</button></form></dialog>
+<dialog id="heroInfo"><h2 id="heroSummary"></h2><form method="dialog"><button>Done</button></form></dialog>
+<dialog id="rename"><form onsubmit="saveName(event)"><label>Routine name<input id="routineInput" maxlength="40" required pattern=".*\S.*" placeholder="Morning workout"></label><button class="gold">Save name</button><button type="button" onclick="document.getElementById('rename').close()">Cancel</button></form></dialog>
 <dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
  <strong>⚡ THE AWESOME SQUAD</strong>
  <h2 id="pickTitle">Choose your hero</h2>
@@ -96,7 +102,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 .presence[data-live=together]{color:#ffe06e;border-color:gold;background:#483008;box-shadow:0 0 16px #ffd00044}
 </style>
-<script src="./peer.js?v=196d1747e1fcde8"></script><script src="./presence.js?v=196d1747e1fcde8"></script><script src="./art.js?v=196d1747e1fcde8"></script><script src="./equipment.js?v=196d1747e1fcde8"></script><script type="module">import * as game from "./game.js?v=196d1747e1fcde8"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=c35307d4b3f570c"></script><script src="./presence.js?v=c35307d4b3f570c"></script><script src="./art.js?v=c35307d4b3f570c"></script><script src="./equipment.js?v=c35307d4b3f570c"></script><script type="module">import * as game from "./game.js?v=c35307d4b3f570c"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -160,7 +166,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='196d1747e1fcde8'
+const installedRelease='c35307d4b3f570c'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -285,6 +291,26 @@ function repeatStation(index){
  const f=$('#stationForm');f.custom.value=l.name;fill(f,l)
 }
 function saved(op,index){sync(op,{ref:recents[index].id})}
+function heroDetails(j){
+ if(j!==i){showPresence();$('#pairBox').showModal();return}
+ const st=stats(s,i,s.now)
+ $('#heroSummary').textContent=names[i]+' · Level '+st.lv+' · '+st.xp+' XP'
+ $('#heroInfo').showModal()
+}
+function routineName(){return localStorage.getItem('gym:routine:'+key+':'+i)||'My routine'}
+function editRoutine(){
+ $('#routineInput').value=routineName()
+ $('#rename').showModal()
+ $('#routineInput').select()
+}
+function saveName(e){
+ e.preventDefault()
+ const value=$('#routineInput').value.trim()
+ if(!value)return
+ localStorage.setItem('gym:routine:'+key+':'+i,value)
+ $('#rename').close()
+ render()
+}
 function runPlan(){plan=s.heroes[i].routines.map(id=>recents.find(l=>l.id===id)).filter(Boolean);advance()}
 function advance(){rest=0;$('#rest')?.remove();let l=plan.shift();if(l)sync('start',{name:l.name,notes:l.notes,seconds:l.seconds});else go('Workout')}
 function bars(label,v,m){return `<article>${v>=m?'🏆 ':''}${label} · ${v} / ${m}<progress value="${v}" max="${m}"></progress></article>`}
@@ -294,7 +320,7 @@ function render(){
  recents=log
  if(s.message&&s.message.now>notice&&s.message.i!==i&&s.now-s.message.now<30000){
  notice=s.message.now;toast(names[1-i]+(s.message.op==='five'?' sent a high five!':' challenges you to finish 3 stations today!'));cue('Squad alert')}
- $('#players').innerHTML=names.map((n,j)=>`<div class="heroStatus ${j===i?'selected':''}">${n} · LV ${level(j)}<small>${j===i?'You':'Teammate'}${s.active[j]?' · Training':''}</small></div>`).join('')
+ $('#players').innerHTML=[i,1-i].map(j=>`<button class="heroStatus ${j===i?'selected':''}" onclick="heroDetails(${j})">${names[j]}<small>${j===i?'You':'Partner'} · ${level(j)}</small></button>`).join('')
  const wearing=n=>p.wear.includes(n)
  const rank=tiers.findLastIndex(t=>lv>=t)
  $('.art').className='art '+p.wear.map(n=>'item'+n).join(' ')
@@ -304,9 +330,9 @@ function render(){
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
- if(a)html+=`<div class="presence" role="status">● Not paired</div><div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Pair phones</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
+ if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Pair phones</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
  else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
- else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="30" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[5,10,20,30].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
+ else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="30" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
  const hit=result
  html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${btn(plan.length?'Next · '+esc(plan[0].name):'Next station','advance()','gold')}${btn('Rest 60s','beginRest(60)')} ${btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"plan=[];go('Log')")}</p></div>`
@@ -334,13 +360,13 @@ function render(){
  else if(page==='Dashboard')html+=dashboard(log)
  else {
  const routine=page==='Routines'
- html+=routine?'<h2>Saved routine</h2><small>Save stations from Log in the order you want to train.</small>'+(p.routines.length?btn('Start routine','runPlan()','gold'):''):'<h2>'+names[i]+' · '+xp+' XP</h2>'+btn('Saved routine',"go('Routines')")+btn('Dashboard',"go('Dashboard')")
+ html+=routine?btn(esc(routineName())+' ✎','editRoutine()','editName')+'<small>Save stations from Log in the order you want to train.</small>'+(p.routines.length?btn('Start routine','runPlan()','gold'):''):'<h2>'+names[i]+' · '+xp+' XP</h2>'+btn('Routine · '+esc(routineName()),"go('Routines')")+btn('Dashboard',"go('Dashboard')")
  html+=(routine?p.routines.map(id=>log.find(l=>l.id===id)).filter(Boolean):log).map(l=>{
  const j=log.indexOf(l),has=p.routines.includes(l.id)
  return `<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b><p>${btn('Repeat','repeatStation('+j+')')} ${btn(has?'Remove from routine':'Save to routine',"saved('"+(has?'remove':'save')+"',"+j+")")}</p></article>`
  }).join('')||'Finish a station to record your first workout.'
  }
- if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('My routine',"go('Routines')",'plain')
+ if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('☷ '+esc(routineName()),"go('Routines')",'plain')
  panel.innerHTML=html;if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
 
  if(page==='Body')loadPhotos()
@@ -518,4 +544,17 @@ nav{gap:4px;margin-top:14px}nav button{font-size:14px}header{align-self:start;po
 .stationCard:focus-visible,.stationCard:hover{border-color:cyan;box-shadow:0 0 14px #00cbff44}
 #findGear{position:sticky;top:6px;z-index:2;background:#112746;box-shadow:0 3px 10px #020b1c}
 #stationForm [hidden]{display:none}
+</style>
+
+<style>
+#quickBar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.07fr 1.32fr 1fr;gap:5px;padding:6px;background:#061324;border-bottom:1px solid #236889}
+#quickBar #players{display:contents}
+#quickBar button{display:block;min-width:0;width:100%;height:48px;padding:2px;margin:0;border-radius:7px;text-align:center;font-size:clamp(12px,3.6vw,16px);line-height:1.12}
+#quickBar button small{display:block;text-align:center;font-size:clamp(10px,2.7vw,12px);letter-spacing:0;line-height:1.1;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quickBar #pairHome{background:#ffda24;color:#081832;border:0}
+#quickBar #pairHome[data-live=online]{background:#56f5bf}
+#quickBar #pairHome[data-live=together]{background:#ffd04a;box-shadow:0 0 8px #fba52a}
+.editName{font-size:23px;text-align:left;overflow-wrap:anywhere;border-color:#3186a4;width:100%;color:#88eeff}
+button{overflow-wrap:anywhere}
+@media(min-width:741px){#quickBar{padding:6px 14%;gap:10px}}
 </style>
