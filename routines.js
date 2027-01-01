@@ -24,14 +24,32 @@ function deleteRoutine(id){
  saveLists()
 }
 function renameRoutine(value){const r=routine();if(r&&value.trim()){r.name=value.trim().slice(0,60);saveLists(false)}}
-function addExercise(name){
+// Reads the time set next to an Add button.
+function pickedSeconds(box){
+ const sec=Math.round((+box.querySelector('.addMin').value||0)*60+(+box.querySelector('.addSec').value||0))
+ return Math.min(7200,Math.max(5,sec))
+}
+const timeInputs=()=>'<div class="addTime"><label>Min<input class="addMin" type="number" inputmode="numeric" min="0" max="120" value="30"></label><label>Sec<input class="addSec" type="number" inputmode="numeric" min="0" max="59" value="0"></label></div>'
+function flowChart(items){
+ if(!items.length)return '<small>Your routine will build here as you add exercises.</small>'
+ return '<ol>'+items.map((x,k)=>`<li><b>${k+1}</b><span>${esc(x.name)}</span><time>${duration(x.seconds)}</time></li>`).join('')+'</ol>'
+}
+function showFlow(){
+ const box=$('#flow'),r=routine()
+ if(!box||!r)return
+ box.innerHTML=flowChart(r.items)
+ box.scrollLeft=box.scrollWidth
+ $('#flowTotal').textContent=total(r.items)
+}
+function addExercise(name,seconds){
  const r=routine()
  if(!r||!name.trim())return
  if(r.items.length>=50)return toast('A routine holds 50 exercises')
- r.items.push({name:name.trim().slice(0,100),seconds:1800})
+ r.items.push({name:name.trim().slice(0,100),seconds})
  saveLists(false)
  toast(name.trim()+' added')
  const count=$('#addCount');if(count)count.textContent=r.items.length
+ showFlow()
 }
 function moveItem(k,step){
  const items=routine().items,j=k+step
@@ -113,10 +131,10 @@ function editView(){
 function addView(){
  const r=routine()
  if(!r)return routinesView()
- return `<h2>Add to ${esc(r.name)}</h2>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}
+ return `<h2>Add to ${esc(r.name)}</h2><div class="flowBar"><div id="flow">${flowChart(r.items)}</div><div class="flowFoot"><small><span id="flowTotal">${total(r.items)}</span> min total</small>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}</div></div>
  <input id="findGear" type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterRoutineGear(this.value)">`+
- library.map((list,g)=>`<div class="gearGroup"><h2>${groups[g]}</h2><div class="stationGrid">${list.map((name,k)=>`<div class="stationCard">${equipment(name)}<strong>${name}</strong><small>${muscleTargets(name).join(' · ')}</small><button class="gold" onclick="addExercise(library[${g}][${k}])">Add to routine</button></div>`).join('')}</div></div>`).join('')+
- `<form onsubmit="event.preventDefault();addExercise(this.custom.value);this.reset()"><input name="custom" maxlength="100" placeholder="Custom exercise"><button>Add to routine</button></form>`+
+ library.map((list,g)=>`<div class="gearGroup"><h2>${groups[g]}</h2><div class="stationGrid">${list.map((name,k)=>`<div class="stationCard">${equipment(name)}<strong>${name}</strong><small>${muscleTargets(name).join(' · ')}</small>${timeInputs()}<button class="gold" onclick="addExercise(library[${g}][${k}],pickedSeconds(this.parentElement))">Add to routine</button></div>`).join('')}</div></div>`).join('')+
+ `<form onsubmit="event.preventDefault();addExercise(this.custom.value,pickedSeconds(this));this.reset()"><input name="custom" maxlength="100" placeholder="Custom exercise">${timeInputs()}<button>Add to routine</button></form>`+
  btn('Done',"go('edit')",'gold')
 }
 function filterRoutineGear(query){
@@ -124,7 +142,7 @@ function filterRoutineGear(query){
  for(const group of document.querySelectorAll('.gearGroup')){
   let shown=0
   for(const card of group.querySelectorAll('.stationCard')){
-   card.hidden=!words.every(word=>card.textContent.replace('Add to routine','').toLowerCase().includes(word))
+   card.hidden=!words.every(word=>card.querySelector('strong').textContent.concat(' ',card.querySelector('small').textContent).toLowerCase().includes(word))
    if(!card.hidden)shown++
   }
   group.hidden=!shown

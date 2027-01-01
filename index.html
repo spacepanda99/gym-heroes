@@ -32,6 +32,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .routineRow{display:flex;gap:10px;align-items:center;text-align:left}.routineArt{flex:0 0 92px}.routineArt.big{max-width:180px;margin:auto}.routineName,#findGear{width:100%}.gearGroup[hidden]{display:none}.stationCard button{margin-top:auto;width:100%;font-size:15px;padding:10px 4px}.nextUp strong,.nextUp b{display:block}
 </style>
 <style>#music{border:1px solid #35608a;border-radius:10px;padding:10px;margin-bottom:12px}#music summary{cursor:pointer;font-weight:900;font-style:italic}#music form{display:grid;gap:8px;margin-top:10px}#playlists .row{margin-top:8px}#playlists .remove{flex:0 0 52px}#spotify{width:100%;border:0;border-radius:12px;margin-top:10px}#spotify[hidden]{display:none}#openSpotify{color:#56ecff}#musicError{color:#ffad91}</style>
+<style>main section{overflow:clip}body{grid-template-columns:minmax(0,1fr)}main{min-width:0;justify-self:center}#panel{min-width:0}.flowBar{position:sticky;top:0;z-index:3;background:#091629;border-bottom:1px solid #35608a;padding:8px 0}#flow{overflow-x:auto}#flow ol{display:flex;list-style:none;margin:0;padding:0 0 6px}#flow li{flex:0 0 118px;position:relative;margin-right:22px;border:1px solid cyan;border-radius:9px;padding:7px;text-align:center;background:#122846;font-size:13px}#flow li:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;translate:0 -50%;color:#56ecff;font-size:18px}#flow li b,#flow li span,#flow li time{display:block}#flow li time{color:#ffdf31;font-weight:900}.flowFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.flowFoot button{padding:8px 12px}.addTime{display:flex;gap:6px;width:100%;margin:8px 0}.addTime label{flex:1;min-width:0;margin:0}.addTime input{width:100%;padding:8px 4px;text-align:center}</style>
 <main><header><div class="art"></div><div class="row" id="players"></div><button class="gold" id="pairHome" onclick="pairHomeAction()">Pair phones</button><div class="presence" role="status">● Not paired</div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Planet Fitness • Coos Bay, OR</small></header>
 <section><details id="music"><summary>🎵 Music</summary>
 <div id="playlists"></div>
@@ -261,7 +262,7 @@ function render(){
  $('.art').className='art '+p.wear.map(n=>'item'+n).join(' ')
  $('.art').innerHTML='<div class="spark"></div>'+[2,4,6].filter(wearing).map(n=>'<em>'+['⚔️','🦊','💪'][[2,4,6].indexOf(n)]+'</em>').join('')
  $('.art').style.setProperty('--glow',wearing(1)?'#ff6740':wearing(0)?'cyan':['transparent','#7fe','#39f','#d9f','#fa3','#f57','#fff','gold'][rank])
- $('main').className=['setup','timer','reward'].includes(page)?'compact':''
+ $('main').className=['setup','timer','reward','add'].includes(page)?'compact':''
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
@@ -303,7 +304,7 @@ function render(){
  }).join('')||'Finish a station to record your first workout.'
  }
  if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('Create routine','createRoutine()','plain')
- panel.innerHTML=html;if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
+ panel.innerHTML=html;showFlow();if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
 
  if(page==='Body')loadPhotos()
  tick()
