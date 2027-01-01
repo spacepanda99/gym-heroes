@@ -30,7 +30,7 @@ header{background:#050e1d;text-align:center;padding-bottom:16px}.art,.boss,.batt
 section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;background:#122846;border:1px solid #35608a;padding:12px;border-radius:7px;min-width:0;cursor:pointer}button,h2,strong{font-weight:950;font-style:italic;letter-spacing:-.5px}button:hover,.selected{border-color:#19ecff;background-color:#06496a;box-shadow:inset 0 0 12px #00ddff44}button:active{transform:scale(.97)}.row,nav{display:flex;gap:8px}.row>*,nav>*{flex:1}header .row{margin:0 14px}small,label{display:block;font:600 13px system-ui;color:#a6bed8;margin:6px 0}b,.selected{color:#56ecff}h2{margin:14px 0;font-size:26px}nav{margin-bottom:16px}nav button{padding:11px 3px}.gold{background:linear-gradient(#ffed37,#ffb300)!important;color:#100e04;border:1px solid #fff58a;font-size:21px;width:100%;margin:12px 0;box-shadow:0 3px #ae6200}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background-image:url(gear.png);background-size:665% auto;aspect-ratio:1.64;display:flex;align-items:end;justify-content:center;padding:0;border-color:#28cef9;overflow:hidden}.tile span{background:linear-gradient(transparent,#040f22 42%);padding:20px 0 6px;width:100%;font-size:18px}.plain{background:none;border:none;color:#7feaff}.box,article{padding:13px;background:#102440;border-left:3px solid #12daf6;margin:10px 0}input,select{width:100%;margin-top:5px}progress{width:100%;accent-color:#00dafa}#clock{margin:24px auto;width:235px;height:235px;border-radius:50%;border:8px solid cyan;box-shadow:0 0 30px #04cffa55;display:grid;place-items:center;font:bold italic 62px system-ui}.center{text-align:center}#error{color:orange}article{overflow-wrap:anywhere}dialog{background:#112442;color:white;border:1px solid cyan;width:min(400px,95%)}dialog::backdrop{background:#000b}
 @media(max-width:740px){main{display:block;max-width:510px}section{padding:12px}.compact header{display:none}.art{max-height:365px;max-width:297px;margin:auto}header{padding-bottom:0}.boss{aspect-ratio:5}.tile span{font-size:16px}}
 </style>
-<main><header><div class="art"></div><div class="row" id="players"></div><button class="plain" onclick="invite()">⚡ Connect partner</button><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Planet Fitness • Coos Bay, OR</small></header>
+<main><header><div class="art"></div><div class="row" id="players"></div><button class="presence" onclick="document.getElementById('pairBox').showModal()">● Pair phones</button><button class="plain" onclick="invite()">⚡ Connect partner</button><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Planet Fitness • Coos Bay, OR</small></header>
 <section><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
 <dialog><h2>Invite your partner</h2>Send this private link to your partner. Anyone with it can view and control both profiles.<input readonly id="link"><button class="gold" onclick="copyLink(this)">Copy link</button><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
@@ -49,7 +49,23 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 #heroPick .fighter{max-width:100%;margin-bottom:10px;border:0}
 #heroPick p{color:#bacde4;font-size:14px;margin:22px auto 0;max-width:340px}
 </style>
-<script src="/art.js"></script><script src="/equipment.js"></script><script type="module">import * as game from "./game.mjs"; Object.assign(window,game);boot()</script><script>
+<dialog id="pairBox">
+<h2>Squad connection</h2>
+<div class="presence"></div>
+<button id="checkin" class="gold" onclick="localStorage.gymUntil=here()?0:Date.now()+7200000;transmit();showPresence()"></button>
+<small>Planet Fitness • Coos Bay, OR</small>
+<p>Check in for two hours. When both phones are connected and checked in, the badge turns gold. No GPS.</p>
+<p>Send the private link to your teammate. Open it in Chrome, choose the other hero and accept. Keep both apps open.</p>
+<small>PeerJS and network services help connect your phones and can see connection details like IP addresses. The direct link shares presence and check-in status only. Some networks block it.</small>
+<button id="pairAction" class="gold" onclick="linkDevices()">Pair phones</button>
+<button hidden id="disconnect" onclick="disconnectPair()">Unpair</button>
+<form method="dialog"><button class="plain">Close</button></form></dialog>
+<style>
+.presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
+.presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
+.presence[data-live=together]{color:#ffe06e;border-color:gold;background:#483008;box-shadow:0 0 16px #ffd00044}
+</style>
+<script src="/peer.js"></script><script src="/presence.js"></script><script src="/art.js"></script><script src="/equipment.js"></script><script type="module">import * as game from "./game.mjs"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.room||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -75,7 +91,7 @@ function pick(j){
  const chosen=localStorage.getItem(deviceHero)
  i=chosen==='0'||chosen==='1'?Number(chosen):j
  localStorage.setItem(deviceHero,String(i))
- $('#heroPick').close()
+ $('#heroPick').close();startPresence()
  sync()
 }
 async function sync(op='read',extra={}){
@@ -132,7 +148,7 @@ function applyRelease(){
  refreshing=true
  location.reload()
 }
-function boot(){
+function boot(){if(i!==null)startPresence()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
  document.addEventListener('click',()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}})
@@ -189,7 +205,7 @@ function render(){
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
- if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Invite partner</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
+ if(a)html+=`<button class="presence" onclick="document.getElementById('pairBox').showModal()">● Pair phones</button><div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Invite partner</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
  else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
  else if(page==='setup')html+=`<button onclick="go('Workout')">‹ Back</button><h2>${names[i]} · ${groups[group]}</h2><form onsubmit="start(event)"><label>Exercise<select name="exercise" onchange="showExercise(this.form)">${library[group].map(n=>'<option>'+n+'</option>').join('')}<option value="">Custom exercise</option></select></label><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="10" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[2,5,10,20].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button></form>`
  else if(page==='reward'){
@@ -226,7 +242,7 @@ function render(){
  }).join('')||'Finish a station to record your first workout.'
  }
  if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('My routine',"go('Routines')",'plain')
- panel.innerHTML=html
+ panel.innerHTML=html;showPresence()
  if(page==='setup')showExercise($('form'))
  if(page==='Body')loadPhotos()
  tick()

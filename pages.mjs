@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 fs.mkdirSync('docs',{recursive:true})
 const read=f=>fs.readFileSync(f,'utf8')
 const save=(f,data)=>fs.writeFileSync('docs/'+f,data)
-const files=['heroes.png','team.png','gear.png','art.js','equipment.js','icon-192.png','icon-512.png']
+const files=['peer.js','presence.js','heroes.png','team.png','gear.png','art.js','equipment.js','icon-192.png','icon-512.png']
 const hash=createHash('sha256')
 for(const f of [...files,'index.html','game.mjs','manifest.webmanifest','pages.mjs','sw.js'])hash.update(fs.readFileSync(f))
 const release=hash.digest('hex').slice(0,15)
@@ -45,7 +45,7 @@ let html=read('index.html')
  .replaceAll('gym-private','gym-heroes-private')
  .replaceAll('Connect partner','Squad info').replaceAll('Invite partner','Squad info')
  .replace(/function invite\(\).*\nasync function copyLink.*\n/,'function invite(){document.querySelector("dialog").showModal()}\n')
- .replace(/<dialog>.*?<\/dialog>/,'<dialog><h2>Your squad</h2>Your hero and workout history stay in this browser. GitHub Pages does not sync separate phones.<form method="dialog"><button>Close</button></form></dialog>')
+ .replace(/<dialog>.*?<\/dialog>/,'<dialog><h2>Your squad</h2>Your hero and workout history stay in this browser. Phone pairing shares presence only. Workout logs and battles are local.<form method="dialog"><button>Close</button></form></dialog>')
  .replace('Planet Fitness •','Saved on this device • Planet Fitness •')
  .replace('and sign in if asked','')
  .replace('Connecting to the squad…','Loading your squad…')
