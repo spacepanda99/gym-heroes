@@ -30,7 +30,7 @@ header{background:#050e1d;text-align:center;padding-bottom:16px}.art,.boss,.batt
 section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;background:#122846;border:1px solid #35608a;padding:12px;border-radius:7px;min-width:0;cursor:pointer}button,h2,strong{font-weight:950;font-style:italic;letter-spacing:-.5px}button:hover,.selected{border-color:#19ecff;background-color:#06496a;box-shadow:inset 0 0 12px #00ddff44}button:active{transform:scale(.97)}.row,nav{display:flex;gap:8px}.row>*,nav>*{flex:1}header .row{margin:0 14px}small,label{display:block;font:600 13px system-ui;color:#a6bed8;margin:6px 0}b,.selected{color:#56ecff}h2{margin:14px 0;font-size:26px}nav{margin-bottom:16px}nav button{padding:11px 3px}.gold{background:linear-gradient(#ffed37,#ffb300)!important;color:#100e04;border:1px solid #fff58a;font-size:21px;width:100%;margin:12px 0;box-shadow:0 3px #ae6200}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background-image:url(gear.png);background-size:665% auto;aspect-ratio:1.64;display:flex;align-items:end;justify-content:center;padding:0;border-color:#28cef9;overflow:hidden}.tile span{background:linear-gradient(transparent,#040f22 42%);padding:20px 0 6px;width:100%;font-size:18px}.plain{background:none;border:none;color:#7feaff}.box,article{padding:13px;background:#102440;border-left:3px solid #12daf6;margin:10px 0}input,select{width:100%;margin-top:5px}progress{width:100%;accent-color:#00dafa}#clock{margin:24px auto;width:235px;height:235px;border-radius:50%;border:8px solid cyan;box-shadow:0 0 30px #04cffa55;display:grid;place-items:center;font:bold italic 62px system-ui}.center{text-align:center}#error{color:orange}article{overflow-wrap:anywhere}dialog{background:#112442;color:white;border:1px solid cyan;width:min(400px,95%)}dialog::backdrop{background:#000b}
 @media(max-width:740px){main{display:block;max-width:510px}section{padding:12px}.compact header{display:none}.art{max-height:365px;max-width:297px;margin:auto}header{padding-bottom:0}.boss{aspect-ratio:5}.tile span{font-size:16px}}
 </style>
-<main><header><div class="art"></div><div class="row" id="players"></div><button class="presence" onclick="document.getElementById('pairBox').showModal()">● Pair phones</button><button class="plain" onclick="invite()">⚡ Squad info</button><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Saved on this device • Planet Fitness • Coos Bay, OR</small></header>
+<main><header><div class="art"></div><div class="row" id="players"></div><button id="gpsHome" onclick="openGps()"><span>📍 GPS Check-in</span><small id="gpsSummary">Off</small></button><button class="presence" onclick="document.getElementById('pairBox').showModal()">● Pair phones</button><button class="plain" onclick="invite()">⚡ Squad info</button><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Saved on this device • Planet Fitness • Coos Bay, OR</small></header>
 <section><div id="error"></div><div id="panel">Loading your squad…</div></section></main>
 <dialog><h2>Your squad</h2>Your hero and workout history stay in this browser. Phone pairing shares presence only. Workout logs and battles are local.<form method="dialog"><button>Close</button></form></dialog>
 <dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
@@ -49,16 +49,28 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 #heroPick .fighter{max-width:100%;margin-bottom:10px;border:0}
 #heroPick p{color:#bacde4;font-size:14px;margin:22px auto 0;max-width:340px}
 </style>
-<dialog id="pairBox">
-<h2>Squad connection</h2>
-<div class="presence"></div>
+<style>
+#gpsHome{display:flex;align-items:center;justify-content:space-between;gap:10px;width:94%;margin:12px auto 0;border:1px solid #42e6ff;background:linear-gradient(115deg,#133d61,#09203a);text-align:left}
+#gpsHome small{margin:0;color:#8ff1ff;text-align:right}
+#gpsBox label{display:flex;align-items:center;gap:10px;background:#14395c;border-radius:9px;padding:14px;cursor:pointer}
+#gpsToggle{width:22px!important;height:22px;margin:0;accent-color:#41edcf}
+</style>
+<dialog id="gpsBox" aria-labelledby="gpsTitle">
+<h2 id="gpsTitle">📍 GPS Check-in</h2>
 <h3>Planet Fitness • Coos Bay</h3>
 <small>1236 Teakwood Ave</small>
 <label style="font-size:17px;color:white"><input type="checkbox" id="gpsToggle" style="width:auto" onchange="setAutomatic(this.checked)"> Automatic GPS check-in</label>
+<small>Turn this on and choose Allow when Chrome asks for your location.</small>
 <p id="gpsStatus" role="status"></p>
 <small>While this app is visible, check in within 100 meters of the gym and check out beyond that area. Nearby parking and shops may count. Coordinates stay on your phone. Your paired teammate sees your check-in status.</small>
 <button id="checkin" class="gold" onclick="manualCheck()"></button>
 <small>Manual check-in turns off GPS and lasts two hours. The badge turns gold when both phones are connected and checked in.</small>
+<form method="dialog"><button class="plain">Done</button></form>
+</dialog>
+<dialog id="pairBox">
+<h2>Squad connection</h2>
+<div class="presence"></div>
+<button class="gold" onclick="openGps()">📍 GPS Check-in</button>
 <p>Send the private link to your teammate. Open it in Chrome, choose the other hero and accept. Keep both apps open.</p>
 <small>PeerJS and network services help connect your phones and can see connection details like IP addresses. The direct link shares presence and check-in status only. Some networks block it.</small>
 <button id="pairAction" class="gold" onclick="linkDevices()">Pair phones</button>
@@ -133,7 +145,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='3b7c7b256e5bef5'
+const installedRelease='ba1966d320f1e24'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&

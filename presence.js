@@ -55,6 +55,10 @@ function squadState(now,seen,me,them){
  if(!seen||now-seen>=16000)return 'away'
  return me&&them?'together':'online'
 }
+function openGps(){
+ showPresence()
+ document.querySelector('#gpsBox').showModal()
+}
 function showPresence(){
  if(i===null)return
  const status=squadState(Date.now(),lastSignal,here(),partnerAtGym)
@@ -64,6 +68,7 @@ function showPresence(){
  el.dataset.live=status
  el.textContent=(status==='together'?'⚡ ':'● ')+message+(here()&&status!=='together'?' · You’re checked in':'')
  }
+ document.querySelector('#gpsSummary').textContent=here()?(automatic?'Checked in':'Manual check-in'):!automatic?'Off':gpsStatus.includes('blocked')?'Blocked':gpsStatus.startsWith('Outside')?'On · Away':gpsStatus.startsWith('Checking')?'Checking…':'No fix'
  document.querySelector('#gpsToggle').checked=automatic
  document.querySelector('#gpsStatus').textContent=automatic?gpsStatus:here()?'Manually checked in':'Automatic check-in off'
  document.querySelector('#checkin').textContent=automatic?(here()?'Check out & turn off GPS':'Switch to manual check-in'):here()?'Check out':'Check in for 2 hours'
