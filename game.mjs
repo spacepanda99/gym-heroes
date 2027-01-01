@@ -1,3 +1,12 @@
+const catLevel=3
+const cats=[
+ ['Blaze','Fire','#ff913b','#ab301b','#ffcd33'],
+ ['Bolt','Storm','#303a65','#ffe269','#50faff'],
+ ['Frost','Ice','#f2faff','#8da8cf','#55cbff'],
+ ['Clover','Forest','#fff1cf','#be6137','#47ffc3'],
+ ['Nova','Cosmic','#a793f9','#4d2688','#ff90ea'],
+ ['Eclipse','Shadow','#24243b','#e0cfff','#bc94ff']
+]
 const day=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})
 const bosses=['Iron Titan','Storm Wyvern','Frost Wolf','Solar Phoenix']
 const shop=['Cyan aura','Ember aura','Volt blade','Frost uniform','Star companion','Sunset arena','Champion pose','Meteor strike']
@@ -35,6 +44,11 @@ function update(s,b,now){
  a.weak=kind(a.name)===[0,1,2,0][st.stage%4]
  a.xp=Math.ceil(a.elapsed/15000)*(a.team?1.5:1)
  a.damage=Math.ceil(a.elapsed/15000)*(a.team?4:2)+(a.combo-1)*5+(a.weak?10:0)+(a.ultimate?250:0)
+ if(cats[st.p.cat]){
+  a.cat=st.p.cat
+  a.catDamage=5*st.p.catRank
+  a.damage+=a.catDamage
+ }
  if(a.ultimate)st.p.ults++
  s.log.unshift({...a,end:now})
  }
@@ -68,6 +82,14 @@ function update(s,b,now){
  if(m[1]>=m[2]&&!p.claims.includes(tag)){p.claims.push(tag);const l=st.log.find(l=>day(l.end)===day(now));if(l&&!restoring){l.xp+=m[3];l.bonus=(l.bonus||0)+m[3]}}
  }
  if(Number.isInteger(n)&&n>=0){
+ if(op==='chooseCat'&&st.lv>=catLevel&&n<cats.length){
+  p.cat=n
+  p.catRank??=1
+ }
+ if(op==='trainCat'&&cats[p.cat]&&n===p.catRank&&n<5&&coins>=100*n){
+  p.gold-=100*n
+  p.catRank++
+ }
  if(op==='buy'&&n<shop.length&&!p.items.includes(n)&&coins>=50*(n+1))p.items.push(n)
  if(op==='wear'&&p.items.includes(n))p.wear=p.wear.includes(n)?p.wear.filter(k=>k!==n):[...p.wear.filter(k=>n>1||k>1),n]
  if(op==='upgrade'&&n<5&&s.hq[n]<5&&coins>=100){p.gold-=100;s.hq[n]++}
@@ -79,4 +101,4 @@ function update(s,b,now){
  }
  return s
 }
-export {update,stats,kind,day,bosses,shop}
+export {cats,catLevel,update,stats,kind,day,bosses,shop}

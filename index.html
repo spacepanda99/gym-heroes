@@ -302,7 +302,7 @@ function render(){
  $('.art').className='art '+p.wear.map(n=>'item'+n).join(' ')
  $('.art').innerHTML='<div class="spark"></div>'+[2,4,6].filter(wearing).map(n=>'<em>'+['⚔️','🦊','💪'][[2,4,6].indexOf(n)]+'</em>').join('')
  $('.art').style.setProperty('--glow',wearing(1)?'#ff6740':wearing(0)?'cyan':['transparent','#7fe','#39f','#d9f','#fa3','#f57','#fff','gold'][rank])
- $('main').className=['ready','setup','timer','reward','add'].includes(page)?'compact':''
+ $('main').className=['Cats','ready','setup','timer','reward','add'].includes(page)?'compact':''
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
  let html=['ready','setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
@@ -310,13 +310,15 @@ function render(){
  if(page==='ready'&&!a)html+=readyView()
  else if(a&&page==='Workout')html+=homeRoutines()+boss
  else if(a&&page==='timer')html+=`<div class="center timerArena">${run?`<div class="battleStrip"><span>${esc(run.name)}</span><b>${run.pos+1} / ${run.items.length}</b></div><progress value="${run.pos+1}" max="${run.items.length}"></progress>`:boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button class="gold" onclick="sync('finish')">Finish</button></div><button class="cancelRun" onclick="cancelWorkout()">${run?'Cancel routine':'Cancel exercise'}</button>${run?boss:''}${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button></div>`
- else if(page==='Workout')html+=resumeCard()+homeRoutines()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
+ else if(page==='Workout')html+=resumeCard()+catBanner(p,lv)+homeRoutines()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
  else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b>${timeInputs('station')}<small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
  const hit=result
  html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${run?afterStation():btn('Next station',"go('Workout')",'gold')+btn('Rest 60s','beginRest(60)')+' '+btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"setRun(null);go('Log')")}</p></div>`
  html+=btn('Replay attack','attack(result,s.heroes[i].wear.includes(7))','plain')
  if(Math.floor((xp-hit.xp)/200)<lv-1)html+='<article>Level up! '+names[i]+' • LV '+lv+(lv===5?' • Champion armor unlocked!':'')+'</article>'
+ if(hit.catDamage)html+='<article>'+cats[hit.cat][0]+' added '+hit.catDamage+' damage</article>'
+ if(lv>=catLevel&&!cats[p.cat])html+=catBanner(p,lv)
  if(hit.id!==played){played=hit.id;attack(hit,wearing(7));cue(hit.team?'Double impact!':'Station complete')}
  }
  else if(page==='Quests'){
@@ -324,7 +326,9 @@ function render(){
  html+='<h2>Campaign map</h2>'+bosses.map((n,k)=>`<article>${monster(k)}${k===stage%4?'⚡ ':k<stage%4?'✓ ':'🔒 '}${['Forge','Sky temple','Ice fields','Sun citadel'][k]} · ${n}</article>`).join('')
  html+='<h2>Transformations</h2>'+tiers.map((n,k)=>`<small>${n<=lv?'★':'🔒'} Level ${n} · ${ranks[k]}</small>`).join('')
  }
+ else if(page==='Cats')html+=catView(p,lv,coins,xp)
  else if(page==='HQ'){
+ html+=catBanner(p,lv)
  const total=s.hq.reduce((v,n)=>v+n,0)
  html+='<h2>Awesome Squad HQ</h2>'+baseArt(Math.min(6,Math.ceil(total/4)))+bars('Squad level '+(1+Math.floor(s.log.length/10)),s.log.length%10,10)+btn('Shop & inventory',"go('Shop')",'gold')
  html+=btn('✋ High five',"sync('five');toast('High five sent')")+btn('Challenge partner',"sync('challenge');toast('3 stations today • Challenge sent')")
@@ -332,7 +336,7 @@ function render(){
  html+='<h2>Trophy room</h2>'+bars('Station master',s.log.length,10)+bars('Double Impact',s.log.filter(l=>l.team).length,10)+bars('Boss slayer',stage,1)
  html+='<h2>Build your base</h2>'+['Training dojo','Trophy room','Recovery lounge','Battle simulator','Companion habitat'].map((n,k)=>`<article>${n} · LV ${s.hq[k]}<p>${s.hq[k]>=5?'Max level':coins>=100?btn('Upgrade · 100 gold',"sync('upgrade',{n:"+k+"})"):'Requires 100 gold'}</p></article>`).join('')
  }
- else if(page==='Shop')html+='<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
+ else if(page==='Shop')html+=catBanner(p,lv)+'<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
  else if(page==='Studio')html+=showcase()
  else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Share squad link','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
  else if(page==='Body')html=html+bodyPanel()
@@ -468,7 +472,45 @@ function attack(l,meteor,preview=false){
  const actors=l.team?[0,1]:[l.i]
  const squad=actors.map(j=>heroFrame(j,preview||stats(s,j,s.now).lv>=5)).join('')
  const name=l.ultimate?'ULTIMATE':meteor?'METEOR STRIKE':l.team?'DOUBLE IMPACT':'POWER STRIKE'
- scene(`<strong>${preview?'PREVIEW • ':''}${bosses[stage%4]}</strong><div class="target">${monster(stage%4)}</div><div class="duo">${squad}</div><h2>${name}</h2><b>${preview?'Level 5 armor preview':'−'+l.damage+' HP'}</b>`,6200)
+ scene(`<strong>${preview?'PREVIEW • ':''}${bosses[stage%4]}</strong><div class="target">${monster(stage%4)}</div><div class="duo">${squad}${cats[l.cat]?'<div class="catStrike">'+catArt(l.cat)+'</div>':''}</div><h2>${name}</h2><b>${preview?'Level 5 armor preview':'−'+l.damage+' HP'}</b>`,6200)
+}
+function catArt(n){
+ const [name,element,fur,trim,glow]=cats[n]
+ const marks=[
+ 'M35 23L42 36L44 21L50 39L56 21L58 36L65 23Q50 16 35 23M12 54L26 59L13 61M88 54L74 59L87 61',
+ 'M50 22L41 40L51 37L47 48L62 31L52 33L57 22Z',
+ 'M14 50Q22 21 48 28L40 54L23 60ZM86 50Q78 21 52 28L60 54L77 60Z',
+ 'M51 20Q23 17 14 46L25 60L42 50ZM62 29L83 13L81 40Z',
+ 'M50 20L56 32L50 41L44 32ZM18 49L31 58L19 57ZM82 49L69 58L81 57Z',
+ 'M50 24L53 33L63 35L53 38L50 47L47 38L37 35L47 33Z'
+ ][n]
+ return `<svg class="catFace" viewBox="0 0 100 100" role="img" aria-label="${name}" style="--a:${glow}" stroke-linejoin="round">
+ <circle cx="50" cy="52" r="42" fill="#081323" stroke="${glow}" stroke-dasharray="24 5" stroke-width="2"/>
+ <path d="M10 77L28 68H72L90 77L73 80L80 88L50 97L20 88L27 80Z" fill="#182239" stroke="${glow}" stroke-width="2"/>
+ <path d="M15 44L11 6Q20 6 35 22Q50 16 65 22Q80 6 89 6L85 44L93 58L85 56L89 65Q50 95 11 65L15 56L7 58Z" fill="${fur}" stroke="#070d21" stroke-width="3"/>
+ <path d="M17 15L30 26L20 36ZM83 15L70 26L80 36Z" fill="#fc8d99"/>
+ <path d="${marks}" fill="${trim}"/>
+ <path d="M21 65L40 62L50 55L60 62L79 65Q50 89 21 65" fill="#fff" opacity=".76"/>
+ ${[0,1].map(j=>`<g transform="${j?'translate(100 0) scale(-1 1)':''}">
+ <path d="M21 40L44 47Q31 68 21 40Z" stroke="#080d20" stroke-width="3" fill="${glow}"/>
+ <ellipse cx="34" cy="49" rx="2" ry="5" fill="#080d20"/><circle cx="30" cy="47" r="2" fill="white"/>
+ <path d="M34 62L5 59M34 66L8 71" stroke="#101932" stroke-width="1.5"/></g>`).join('')}
+ <path d="M46 59H54L50 63ZM50 63Q46 69 42 65M50 63Q54 69 58 65" fill="#121427" stroke="#121427" stroke-width="2"/>
+ <path d="M50 75L61 83L50 95L39 83Z" fill="${glow}" stroke="#fff" stroke-width="1.5"/><path d="M41 83H59L50 93Z" opacity=".35"/></svg>`
+}
+function catBanner(p,lv){
+ const picked=!!cats[p.cat]
+ const label=picked?cats[p.cat][0]+' · Rank '+p.catRank:lv>=catLevel?'Choose your Battle Cat':'Battle Cats · Level '+catLevel
+ return `<button class="catBanner" onclick="go('Cats')">${catArt(picked?p.cat:0)}<span>${label}<small>${picked?'+'+p.catRank*5+' damage per exercise':lv>=catLevel?'Unlocked · Choose for free':'Preview six companions'}</small></span>›</button>`
+}
+function catView(p,lv,coins,xp){
+ const picked=!!cats[p.cat],rank=p.catRank||1,cost=rank*100
+ let top=lv<catLevel?bars('Unlock at level '+catLevel,xp,200*(catLevel-1)):'<p>Choose a cat for free. All six add 5 damage per exercise. Switch anytime and keep your rank.</p>'
+ if(picked)top=`<article class="catHero">${catArt(p.cat)}<h2>${cats[p.cat][0]} · Rank ${rank}</h2>
+ <p>+${rank*5} boss damage per completed exercise</p>
+ ${rank===5?'★ Maximum rank':`<button class="gold" ${coins<cost?'disabled':''} onclick="sync('trainCat',{n:${rank}})">Upgrade to +${(rank+1)*5} · ${cost} gold</button>${coins<cost?'<small>Earn '+(cost-coins)+' more gold</small>':''}`}
+ <small>Switch cats freely. Your upgrades carry over.</small></article>`
+ return '<h2>Battle Cats</h2>'+top+'<div class="catGrid">'+cats.map(([name,element,,,color],n)=>`<button style="--a:${color}" class="${p.cat===n?'selected':''}" ${lv<catLevel||p.cat===n?'disabled':''} onclick="sync('chooseCat',{n:${n}})">${catArt(n)}<strong>${name}</strong><small>${element} · ${p.cat===n?'Active':lv<catLevel?'Locked':'Choose'}</small></button>`).join('')+'</div>'
 }
 function showcase(){
  const {lv}=stats(s,i,s.now)
@@ -615,4 +657,20 @@ button{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.timerArena #clock.finalSeconds{animation:countGlow 1s ease-in-out infinite}}
 @keyframes countGlow{50%{box-shadow:0 0 32px #ffbb3688,inset 0 0 18px #ffc32b55}}
 @media(prefers-reduced-motion:reduce){.powerBurst,.scene .target:after,.entryArt:after{display:none}.scene *,.entry[open],.entry *{animation:none!important}}
+
+.catBanner{display:flex;align-items:center;gap:12px;text-align:left;width:100%;margin:12px 0;background:linear-gradient(110deg,#223671,#091329);border-color:#848aff;font-size:19px;padding:5px 12px}
+.catBanner span{flex:1}.catBanner small,.catHero small,.catGrid small{display:block;margin:4px 0;font-size:13px;font-style:normal;letter-spacing:0}
+.catFace{display:block;width:100%;max-width:136px;margin:auto;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--a) 35%,transparent))}
+.catBanner .catFace{width:56px;margin:0}
+.catGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.catGrid button{padding:8px 4px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--a) 26%,#111632),#080f24 80%);border-color:var(--a)}
+.catGrid strong{font-size:21px;color:var(--a)}
+.catHero{text-align:center;background:radial-gradient(ellipse at top,#343278,#09162d)}
+.catHero button:disabled{opacity:.55}
+.catStrike{position:absolute;width:25%;right:8%;bottom:-5%}
+@media(prefers-reduced-motion:no-preference){
+.catStrike{animation:catLeap var(--length) both}
+@keyframes catLeap{0%,31%{opacity:0;transform:translateY(80%) scale(.3)}43%{opacity:1;transform:translate(-110%,-160%) scale(1.4) rotate(-12deg)}56%,100%{transform:none}}
+.catHero .catFace{animation:catFloat 2s ease-in-out infinite alternate}
+@keyframes catFloat{to{transform:translateY(-6px) rotate(3deg)}}}
 </style>
