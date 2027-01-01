@@ -70,13 +70,21 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 <dialog id="pairBox">
 <h2>Squad connection</h2>
 <div class="presence"></div>
-<button class="gold" onclick="openGps()">📍 GPS Check-in</button>
-<p>Send the private link to your teammate. Open it in Chrome, choose the other hero and accept. Keep both apps open.</p>
-<small>PeerJS and network services help connect your phones and can see connection details like IP addresses. The direct link shares presence and check-in status only. Some networks block it.</small>
-<button id="pairAction" class="gold" onclick="linkDevices()">Pair phones</button>
+<p id="pairHelp"></p>
+<strong hidden id="pairCode" style="font: bold clamp(17px,5vw,24px) monospace;color:#ffdb31;white-space:nowrap"></strong>
+<small id="pairHint"></small>
+<form id="joinForm" onsubmit="event.preventDefault();joinWithCode()">
+<label>Partner’s private code<input id="joinCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code or paste link" required></label>
+<button class="gold" id="joinButton">Join</button></form>
+<div role="status" id="pairError"></div>
+<button id="pairAction" onclick="linkDevices()">Create code</button>
+<button hidden id="pairLink" onclick="copyPairLink()">Copy link</button>
+<small>Keep your code private. PeerJS helps connect your phones and can see connection details such as IP addresses. The direct link shares presence and check-in status only.</small>
+<button class="plain" onclick="openGps()">📍 GPS Check-in</button>
 <button hidden id="disconnect" onclick="disconnectPair()">Unpair</button>
 <form method="dialog"><button class="plain">Close</button></form></dialog>
 <style>
+#pairBox [hidden]{display:none!important}
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 .presence[data-live=together]{color:#ffe06e;border-color:gold;background:#483008;box-shadow:0 0 16px #ffd00044}
