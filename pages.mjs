@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 fs.mkdirSync('docs',{recursive:true})
 const read=f=>fs.readFileSync(f,'utf8')
 const save=(f,data)=>fs.writeFileSync('docs/'+f,data)
-const files=['peer.js','presence.js','heroes.png','team.png','gear.png','art.js','equipment.js','routines.js','music.js','icon-192.png','icon-512.png']
+const files=['peer.js','presence.js','heroes.png','team.png','gear.png','art.js','equipment.js','routines.js','music.js','seed.js','icon-192.png','icon-512.png']
 const hash=createHash('sha256')
 for(const f of [...files,'index.html','game.mjs','manifest.webmanifest','pages.mjs','sw.js'])hash.update(fs.readFileSync(f))
 const release=hash.digest('hex').slice(0,15)
@@ -14,6 +14,7 @@ save('release.json',JSON.stringify({release}))
 save('manifest.webmanifest',read('manifest.webmanifest').replaceAll('"/','"./'))
 save('sw.js',read('sw.js').replace("new URL(event.request.url).pathname !== '/'","!event.request.url.startsWith(self.registration.scope)").replace('Reconnect to load your squad and sync your workout.','Reconnect to open Gym Heroes.'))
 const local=`
+var localOnly=true
 let currentRelease=installedRelease
 async function checkPages(){
  try{

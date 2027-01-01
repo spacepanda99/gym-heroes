@@ -32,8 +32,9 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .routineRow{display:flex;gap:10px;align-items:center;text-align:left}.routineArt{flex:0 0 92px}.routineArt.big{max-width:180px;margin:auto}.routineName,#findGear{width:100%}.gearGroup[hidden]{display:none}.stationCard button{margin-top:auto;width:100%;font-size:15px;padding:10px 4px}.nextUp strong,.nextUp b{display:block}
 </style>
 <style>#music{border:1px solid #35608a;border-radius:10px;padding:10px;margin-bottom:12px}#music summary{cursor:pointer;font-weight:900;font-style:italic}#music form{display:grid;gap:8px;margin-top:10px}#playlists .row{margin-top:8px}#playlists .remove{flex:0 0 52px}#spotify iframe{width:100%;border:0;border-radius:12px;margin-top:10px}#spotify[hidden]{display:none}#openSpotify{color:#56ecff}#musicError{color:#ffad91}</style>
-<style>main section{overflow:clip}body{grid-template-columns:minmax(0,1fr)}main{min-width:0;justify-self:center}#panel{min-width:0}.flowBar{position:sticky;top:0;z-index:3;background:#091629;border-bottom:1px solid #35608a;padding:8px 0}#flow{overflow-x:auto}#flow ol{display:flex;list-style:none;margin:0;padding:0 0 6px}#flow li{flex:0 0 118px;position:relative;margin-right:22px;border:1px solid cyan;border-radius:9px;padding:7px;text-align:center;background:#122846;font-size:13px}#flow li:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;translate:0 -50%;color:#56ecff;font-size:18px}#flow li b,#flow li span,#flow li time{display:block}#flow li time{color:#ffdf31;font-weight:900}.flowFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.flowFoot button{padding:8px 12px}.addTime{display:flex;gap:6px;width:100%;margin:8px 0}.addTime label{flex:1;min-width:0;margin:0}.addTime input{width:100%;padding:8px 4px;text-align:center}</style>
+<style>main section{overflow:clip}body{grid-template-columns:minmax(0,1fr)}main{min-width:0;justify-self:center}#panel{min-width:0}.flowBar{position:sticky;top:61px;z-index:3;background:#091629;border-bottom:1px solid #35608a;padding:8px 0}#flow{overflow-x:auto}#flow ol{display:flex;list-style:none;margin:0;padding:0 0 6px}#flow li{flex:0 0 118px;position:relative;margin-right:22px;border:1px solid cyan;border-radius:9px;padding:7px;text-align:center;background:#122846;font-size:13px}#flow li:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;translate:0 -50%;color:#56ecff;font-size:18px}#flow li b,#flow li span,#flow li time{display:block}#flow li time{color:#ffdf31;font-weight:900}.flowFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.flowFoot button{padding:8px 12px}.addTime{display:flex;gap:6px;width:100%;margin:8px 0}.addTime label{flex:1;min-width:0;margin:0}.addTime input{width:100%;padding:8px 4px;text-align:center}</style>
 <main><div id="quickBar">
+<button id="goHome" onclick="go('Workout')" aria-label="Home"><svg width="19" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 11L12 2L22 11M5 9V21H10V14H14V21H19V9"/></svg><small>Home</small></button>
 <div id="players"></div>
 <button id="pairHome" onclick="pairHomeAction()">Pair phones</button>
 <button id="gpsHome" onclick="openGps()">📍 GPS<small id="gpsSummary">Off</small></button>
@@ -105,7 +106,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=0bffab053c70382"></script><script src="./presence.js?v=0bffab053c70382"></script><script src="./art.js?v=0bffab053c70382"></script><script src="./equipment.js?v=0bffab053c70382"></script><script src="./routines.js?v=0bffab053c70382"></script><script src="./music.js?v=0bffab053c70382"></script><script type="module">import * as game from "./game.js?v=0bffab053c70382"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=b52f539c7e10ac0"></script><script src="./presence.js?v=b52f539c7e10ac0"></script><script src="./art.js?v=b52f539c7e10ac0"></script><script src="./equipment.js?v=b52f539c7e10ac0"></script><script src="./routines.js?v=b52f539c7e10ac0"></script><script src="./music.js?v=b52f539c7e10ac0"></script><script src="./seed.js?v=b52f539c7e10ac0"></script><script type="module">import * as game from "./game.js?v=b52f539c7e10ac0"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -121,7 +122,7 @@ const groups=['Treadmill','Stair climber','Machines','Free weights','More cardio
 function esc(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function time(ms){let n=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function remaining(a){return a.seconds*1000-a.elapsed-(a.start?Date.now()+offset-a.start:0)}
-function tick(){if($('#joining')&&s?.active[1-i])$('#joining').textContent=time(remaining(s.active[1-i]));if($('#clock')&&s.active[i])$('#clock').textContent=time(remaining(s.active[i]))}
+function tick(){if($('#joiningTimer')&&s?.active[i])$('#joiningTimer').textContent=time(remaining(s.active[i]));if($('#joining')&&s?.active[1-i])$('#joining').textContent=time(remaining(s.active[1-i]));if($('#clock')&&s.active[i])$('#clock').textContent=time(remaining(s.active[i]))}
 function go(p,g){page=p;group=g;render();scrollTo(0,0)}
 function pick(j){
  if(i!==null)return
@@ -142,7 +143,7 @@ async function sync(op='read',extra={}){
  $('#error').textContent=''
  if(old&&!s.active[i]){result=s.log.find(l=>l.id===old.id);page=result?'reward':'Workout'}
  trackRun()
- if(s.active[i]){page='timer';rest=0;$('#rest')?.remove()}
+ if(s.active[i]){if(!old)page='timer';rest=0;$('#rest')?.remove()}
  const stamp=JSON.stringify([s.active,s.log.length,s.heroes,s.message,s.hq,day(s.now)])
  if(previousPage!==page||(op!="read"&&op!="five"&&op!=="routines")||(stamp!==last&&!["setup","Body","edit","add"].includes(page)))render()
  if(previousPage!==page)scrollTo(0,0)
@@ -170,7 +171,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='0bffab053c70382'
+const installedRelease='b52f539c7e10ac0'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -187,6 +188,7 @@ function applyRelease(){
  location.replace(location.pathname+'?release='+encodeURIComponent(s.release))
 }
 
+var localOnly=true
 let currentRelease=installedRelease
 async function checkPages(){
  try{
@@ -206,7 +208,7 @@ function localGame(action){
  }
  return navigator.locks?navigator.locks.request('gym-heroes',run):run()
 }
-function boot(){checkPages();window.addEventListener("pageshow",checkPages);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkPages()});setInterval(checkPages,60000);run=loadRun()
+function boot(){checkPages();window.addEventListener("pageshow",checkPages);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkPages()});setInterval(checkPages,60000);if(typeof localOnly!=='undefined')applyToday();run=loadRun()
  if(i!==null){pulse();locateGym()}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
@@ -283,6 +285,7 @@ function fill(f,l,restoreTime=true){
  for(let k of ['lb','sets','reps','mi'])if(f[k])f[k].value=l.notes.match(new RegExp('([0-9.]+) '+k))?.[1]||''
 }
 function repeatStation(index){
+ if(s.active[i])return go("timer")
  const l=recents[index]
  go('setup',Math.max(0,library.findIndex(g=>g.includes(l.name))))
  chooseStation(library[group].indexOf(l.name))
@@ -311,7 +314,9 @@ function render(){
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
- if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button><button class="plain" onclick="if(confirm('Discard this station?')){setRun(null);sync('cancel')}">Discard</button></div>`
+ if(a&&page!=='timer')html+=`<article><strong>${esc(a.name)}</strong><button class="gold" onclick="go('timer')">Return to timer · <span id="joiningTimer"></span></button></article>`
+ if(a&&page==='Workout')html+=boss
+ else if(a&&page==='timer')html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button><button class="plain" onclick="if(confirm('Discard this station?')){setRun(null);sync('cancel')}">Discard</button></div>`
  else if(page==='Workout')html+=resumeCard()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
  else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b>${timeInputs('station')}<small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
@@ -541,11 +546,11 @@ nav{gap:4px;margin-top:14px;flex-wrap:wrap}nav button{flex:1 0 auto;min-width:ma
 .stationCard strong{font-size:clamp(16px,4vw,20px);line-height:1.15}
 .stationCard small{font-size:12px;color:#8adcef}
 .stationCard:focus-visible,.stationCard:hover{border-color:cyan;box-shadow:0 0 14px #00cbff44}
-#findGear{position:sticky;top:6px;z-index:2;background:#112746;box-shadow:0 3px 10px #020b1c}
+#findGear{position:sticky;top:65px;z-index:2;background:#112746;box-shadow:0 3px 10px #020b1c}
 #stationForm [hidden]{display:none}
 </style>
 <style>
-#quickBar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.07fr 1.32fr 1fr;gap:5px;padding:6px;background:#061324;border-bottom:1px solid #236889}
+#quickBar{grid-column:1/-1;display:grid;position:sticky;top:0;z-index:10;grid-template-columns:44px 1fr 1.07fr 1.32fr 1fr;gap:5px;padding:6px;background:#061324;border-bottom:1px solid #236889}
 #quickBar #players{display:contents}
 #quickBar #pairHome{display:block;margin:0;width:100%}#quickBar button{display:block;min-width:0;width:100%;height:48px;padding:2px;margin:0;border-radius:7px;text-align:center;font-size:clamp(12px,3.6vw,16px);line-height:1.12}
 #quickBar button small{display:block;text-align:center;font-size:clamp(10px,2.7vw,12px);letter-spacing:0;line-height:1.1;margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

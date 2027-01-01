@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import fs from 'node:fs'
 const assets={}
-for(const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','team.png':'image/png','heroes.png':'image/png','gear.png':'image/png','game.mjs':'application/javascript','peer.js':'application/javascript','presence.js':'application/javascript','art.js':'application/javascript','equipment.js':'application/javascript','routines.js':'application/javascript','music.js':'application/javascript','icon-192.png':'image/png','icon-512.png':'image/png','icon.svg':'image/svg+xml','manifest.webmanifest':'application/manifest+json','sw.js':'application/javascript'}))assets[name==='index.html'?'/':'/'+name]=[type,fs.readFileSync(name).toString('base64')]
+for(const [name,type] of Object.entries({'index.html':'text/html; charset=utf-8','team.png':'image/png','heroes.png':'image/png','gear.png':'image/png','game.mjs':'application/javascript','peer.js':'application/javascript','presence.js':'application/javascript','art.js':'application/javascript','equipment.js':'application/javascript','routines.js':'application/javascript','music.js':'application/javascript','seed.js':'application/javascript','icon-192.png':'image/png','icon-512.png':'image/png','icon.svg':'image/svg+xml','manifest.webmanifest':'application/manifest+json','sw.js':'application/javascript'}))assets[name==='index.html'?'/':'/'+name]=[type,fs.readFileSync(name).toString('base64')]
 const release=createHash('sha256').update(JSON.stringify(assets)).update(fs.readFileSync('worker.js')).digest('hex').slice(0,15)
 assets['/'][1]=Buffer.from(fs.readFileSync('index.html','utf8').replace('__GYM_RELEASE__',release)).toString('base64')
 fs.mkdirSync('dist/server',{recursive:true})
