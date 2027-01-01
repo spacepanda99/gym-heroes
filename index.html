@@ -65,6 +65,7 @@ async function sync(op='read',extra={}){
  if(previousPage!==page||(op!="read"&&op!="five")||(stamp!==last&&!["setup","Body"].includes(page)))render()
  if(previousPage!==page)scrollTo(0,0)
  last=stamp
+ applyRelease()
  }catch(e){$('#error').textContent='Connection lost. Reconnecting… Check your timer before retrying.';console.error(e)}
  finally{busy=false}
 }
@@ -85,11 +86,29 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
+const installedRelease='__GYM_RELEASE__'
+let refreshing=false
+function readyForUpdate(remote,local,screen,active,queued,resting){
+ return remote && remote!==local && !active && !queued && !resting &&
+   ['Workout','Log','Quests','Dashboard','HQ','More','Shop','Studio','Routines'].includes(screen)
+}
+function applyRelease(){
+ if(refreshing||!s||document.hidden||document.querySelector('dialog[open], .scene')||!navigator.onLine)return
+ if(!readyForUpdate(s.release,installedRelease,page,s.active[i],plan.length,rest))return
+ // Avoid repeated refreshes during a partial rollout.
+ const lastAttempt=Number(sessionStorage.gymUpdate||0)
+ if(Date.now()-lastAttempt<60000)return
+ sessionStorage.gymUpdate=Date.now()
+ refreshing=true
+ location.reload()
+}
 function boot(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
  document.addEventListener('click',()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}})
- navigator.serviceWorker?.register('/sw.js').catch(()=>{})
+ navigator.serviceWorker?.register('/sw.js',{updateViaCache:'none'}).catch(()=>{})
+ window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
+ if('launchQueue' in window && window.launchQueue.setConsumer)window.launchQueue.setConsumer(()=>sync())
  sync();setInterval(()=>sync(),1800)
  setInterval(()=>{
  tick()
