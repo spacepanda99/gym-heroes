@@ -200,7 +200,19 @@ function applyRelease(){
  refreshing=true
  location.reload()
 }
-function boot(){if(typeof localOnly!=='undefined')applyToday();run=loadRun()
+async function lockPortrait(){
+ if(document.hidden)return
+ try{
+  await window.screen?.orientation?.lock?.('portrait-primary')
+ }catch{
+  // Some browsers only allow orientation locks in installed or fullscreen apps.
+ }
+}
+function boot(){
+ lockPortrait()
+ document.addEventListener('visibilitychange',lockPortrait)
+ document.addEventListener('fullscreenchange',lockPortrait)
+ if(typeof localOnly!=='undefined')applyToday();run=loadRun()
  if(i!==null){pulse();locateGym()}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
