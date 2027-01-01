@@ -1,7 +1,56 @@
 // Pairing has its own random ID, never the workout room key.
 const incomingPair=location.hash.match(/^#pair=([a-f0-9]{32})$/)?.[1]
 let pair=localStorage.getItem('gymPair'),peer,channel,lastSignal=0,partnerAtGym=false,started=0,issue=''
-const here=()=>Number(localStorage.gymUntil)>Date.now()
+// Club coordinates from https://www.planetfitness.com/gyms/coos-bay-or
+let automatic=localStorage.gymAuto==='1',gpsUntil=0,locationEpoch=0
+let gpsStatus='Checking location…'
+const here=()=>Date.now()<(automatic?gpsUntil:Number(localStorage.gymUntil))
+function setAutomatic(enabled){
+ automatic=enabled
+ localStorage.gymAuto=enabled?'1':'0'
+ localStorage.gymUntil=0
+ gpsUntil=0
+ locationEpoch++
+ if(enabled)locateGym()
+ transmit()
+ showPresence()
+}
+function manualCheck(){
+ const leaving=here()
+ if(automatic)setAutomatic(false)
+ localStorage.gymUntil=leaving?0:Date.now()+7200000
+ transmit()
+ showPresence()
+}
+function locateGym(){
+ if(!automatic||document.hidden||i===null)return
+ const request=++locationEpoch
+ function report(label,inside=false){
+  if(request!==locationEpoch||!automatic||document.hidden)return
+  gpsStatus=label
+  gpsUntil=inside?Date.now()+75000:0
+  showPresence()
+  transmit()
+ }
+ if(!navigator.geolocation)return report('Location unavailable. Use manual check-in.')
+ gpsStatus='Checking location…'
+ try{
+  navigator.geolocation.getCurrentPosition(({coords,timestamp})=>{
+   const {latitude,longitude,accuracy}=coords
+   if(![latitude,longitude,accuracy,timestamp].every(Number.isFinite)||accuracy>65||Date.now()-timestamp>30000)
+    return report('Weak location signal. Retrying automatically.')
+   const meters=Math.hypot((latitude-43.384516)*111195,(longitude+124.222101)*80816)
+   const inside=meters<=100
+   report(inside?'Checked in automatically • Coos Bay':'Outside the gym area',inside)
+  },err=>report(err.code===1?'Location blocked. Allow location in Chrome or check in manually.':'No location fix. Retrying automatically.'),
+  {enableHighAccuracy:true,maximumAge:15000,timeout:18000})
+ }catch{report('Location unavailable. Use manual check-in.')}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){locationEpoch++;gpsUntil=0}
+ else locateGym()
+})
+setInterval(locateGym,45000)
 function squadState(now,seen,me,them){
  if(!seen||now-seen>=16000)return 'away'
  return me&&them?'together':'online'
@@ -13,9 +62,11 @@ function showPresence(){
  const message=!pair?'Pair phones':status==='together'?'Together • Coos Bay':status==='online'?'Connected • '+partner+(partnerAtGym?' checked in':' online'):issue||'Waiting for '+partner
  for(const el of document.querySelectorAll('.presence')){
  el.dataset.live=status
- el.textContent=(status==='together'?'⚡ ':'● ')+message
+ el.textContent=(status==='together'?'⚡ ':'● ')+message+(here()&&status!=='together'?' · You’re checked in':'')
  }
- document.querySelector('#checkin').textContent=here()?'Check out':'Check in at Coos Bay'
+ document.querySelector('#gpsToggle').checked=automatic
+ document.querySelector('#gpsStatus').textContent=automatic?gpsStatus:here()?'Manually checked in':'Automatic check-in off'
+ document.querySelector('#checkin').textContent=automatic?(here()?'Check out & turn off GPS':'Switch to manual check-in'):here()?'Check out':'Check in for 2 hours'
  document.querySelector('#disconnect').hidden=!pair
  document.querySelector('#pairAction').textContent=incomingPair&&incomingPair!==pair?'Accept pairing':pair?'Copy pairing link':'Pair phones & copy link'
 }
@@ -77,6 +128,7 @@ function pulse(){
  transmit()
 }
 function startPresence(){
+ locateGym()
  if(incomingPair&&incomingPair!==pair)document.querySelector('#pairBox').showModal()
  pulse()
 }

@@ -52,9 +52,13 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 <dialog id="pairBox">
 <h2>Squad connection</h2>
 <div class="presence"></div>
-<button id="checkin" class="gold" onclick="localStorage.gymUntil=here()?0:Date.now()+7200000;transmit();showPresence()"></button>
-<small>Planet Fitness • Coos Bay, OR</small>
-<p>Check in for two hours. When both phones are connected and checked in, the badge turns gold. No GPS.</p>
+<h3>Planet Fitness • Coos Bay</h3>
+<small>1236 Teakwood Ave</small>
+<label style="font-size:17px;color:white"><input type="checkbox" id="gpsToggle" style="width:auto" onchange="setAutomatic(this.checked)"> Automatic GPS check-in</label>
+<p id="gpsStatus" role="status"></p>
+<small>While this app is visible, check in within 100 meters of the gym and check out beyond that area. Nearby parking and shops may count. Coordinates stay on your phone. Your paired teammate sees your check-in status.</small>
+<button id="checkin" class="gold" onclick="manualCheck()"></button>
+<small>Manual check-in turns off GPS and lasts two hours. The badge turns gold when both phones are connected and checked in.</small>
 <p>Send the private link to your teammate. Open it in Chrome, choose the other hero and accept. Keep both apps open.</p>
 <small>PeerJS and network services help connect your phones and can see connection details like IP addresses. The direct link shares presence and check-in status only. Some networks block it.</small>
 <button id="pairAction" class="gold" onclick="linkDevices()">Pair phones</button>
@@ -129,7 +133,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='98ac00c011301e7'
+const installedRelease='3b7c7b256e5bef5'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
