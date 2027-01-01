@@ -4,7 +4,7 @@ Run with Node 24 using `node server.mjs` on a trusted host. PORT defaults to 300
 
 ## Pairing
 
-Both accounts must have access to the hosted Site. Pick Mike or Vickie and use Connect partner to share the private invite URL. Both players can control both profiles. Save this URL to reconnect after clearing browser storage. The site remembers the most recent squad per browser. On a new device or standalone browser, reopen the invite URL to use the same squad. Use More → Export log to migrate completed stations to an empty squad. Purchases and local check-ins are excluded.
+Tap Pair phones on both. Type one phone's 6-digit code into the other. Either phone can show the code, whichever hero it uses. Both remember the pairing. The GitHub Pages build shares online status only; workouts stay on each phone. The hosted build shares a squad through More → Share squad link.
 
 ## Gameplay
 

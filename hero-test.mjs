@@ -7,7 +7,7 @@ for(const file of ['index.html','docs/index.html']){
  const storage={getItem(k){return this[k]??null},setItem(k,v){this[k]=v}}
  function launch(){
   const dialog={open:false,showModal(){this.open=true},close(){this.open=false}}
-  const context=vm.createContext({startPresence(){},localStorage:storage,sessionStorage:{},crypto:webcrypto,history:{replaceState(){}},location:{hash:''},document:{querySelector(){return dialog}},matchMedia:()=>({matches:true})})
+  const context=vm.createContext({pulse(){},localStorage:storage,sessionStorage:{},crypto:webcrypto,history:{replaceState(){}},location:{hash:''},document:{querySelector(){return dialog}},matchMedia:()=>({matches:true})})
   vm.runInContext(code+';sync=()=>{}',context)
   return {dialog,run:source=>vm.runInContext(source,context)}
  }
