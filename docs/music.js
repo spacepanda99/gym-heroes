@@ -49,4 +49,10 @@ function removePlaylist(k){
  }
  showPlaylists()
 }
+// The squad playlist is added once, so removing it sticks.
+const squadPlaylist='playlist/3bhBIRGdvMQQrgK1T10sRZ'
+if(!localStorage.getItem(musicStore+'-seeded')){
+ localStorage.setItem(musicStore,JSON.stringify([{path:squadPlaylist,name:'Squad playlist'},...playlists().filter(p=>p.path!==squadPlaylist)]))
+ localStorage.setItem(musicStore+'-seeded','1')
+}
 showPlaylists()
