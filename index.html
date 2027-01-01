@@ -1,0 +1,69 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Heroes • The Awesome Squad</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#163967,#060c1d 70%);min-height:100vh;color:white;font:16px system-ui;display:grid;place-items:center}main{width:min(100%,1020px);display:grid;grid-template-columns:1fr 1.15fr;background:#091629;border:1px solid #255076;box-shadow:0 24px 90px #0009}
+header{background:#050e1d;text-align:center;padding-bottom:16px}.art,.boss,.battle,.tile{background-image:url(team.png);background-size:300%;aspect-ratio:512/630;background-repeat:no-repeat}.boss{background-position:100% 19%;aspect-ratio:3.7;box-shadow:inset 0 -40px 40px #050e1d}.battle{background-position:100% 22%;aspect-ratio:1}
+section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;background:#122846;border:1px solid #35608a;padding:12px;border-radius:7px;min-width:0;cursor:pointer}button,h2,strong{font-weight:950;font-style:italic;letter-spacing:-.5px}button:hover,.selected{border-color:#19ecff;background-color:#06496a;box-shadow:inset 0 0 12px #00ddff44}button:active{transform:scale(.97)}.row,nav{display:flex;gap:8px}.row>*,nav>*{flex:1}header .row{margin:0 14px}small,label{display:block;font:600 13px system-ui;color:#a6bed8;margin:6px 0}b,.selected{color:#56ecff}h2{margin:14px 0;font-size:26px}nav{margin-bottom:16px}nav button{padding:11px 3px}.gold{background:linear-gradient(#ffed37,#ffb300)!important;color:#100e04;border:1px solid #fff58a;font-size:21px;width:100%;margin:12px 0;box-shadow:0 3px #ae6200}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background-image:url(gear.png);background-size:665% auto;aspect-ratio:1.64;display:flex;align-items:end;justify-content:center;padding:0;border-color:#28cef9;overflow:hidden}.tile span{background:linear-gradient(transparent,#040f22 42%);padding:20px 0 6px;width:100%;font-size:18px}.plain{background:none;border:none;color:#7feaff}.box,article{padding:13px;background:#102440;border-left:3px solid #12daf6;margin:10px 0}input,select{width:100%;margin-top:5px}progress{width:100%;accent-color:#00dafa}#clock{margin:24px auto;width:235px;height:235px;border-radius:50%;border:8px solid cyan;box-shadow:0 0 30px #04cffa55;display:grid;place-items:center;font:bold italic 62px system-ui}.center{text-align:center}#error{color:orange}article{overflow-wrap:anywhere}dialog{background:#112442;color:white;border:1px solid cyan;width:min(400px,95%)}dialog::backdrop{background:#000b}
+@media(max-width:740px){main{display:block;max-width:510px}section{padding:12px}.compact header{display:none}.art{max-height:365px;max-width:297px;margin:auto}header{padding-bottom:0}.boss{aspect-ratio:5}.tile span{font-size:16px}}
+</style>
+<main><header><div class="art"></div><div class="row" id="players"></div><button class="plain" onclick="invite()">⚡ Connect partner</button><small>Planet Fitness • Coos Bay, OR</small></header>
+<section><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
+<dialog><h2>Invite your partner</h2>Send this private link to your partner. Anyone with it can view and control both profiles.<input readonly id="link"><button class="gold" onclick="copyLink(this)">Copy link</button><button onclick="this.closest('dialog').close()">Close</button></dialog>
+<script>
+const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
+let [key,who]=location.hash.slice(1).split('/')
+if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.room||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+localStorage.room=key
+let i=+(who==='1'||(!who&&localStorage[key]==='1')),s,page='Workout',offset=0,busy=false,last='',group=0,result
+history.replaceState(null,'',location.pathname)
+function invite(){ $('#link').value=location.href+'#'+key+'/'+(1-i);$('dialog').showModal()}
+async function copyLink(btn){$('#link').select();try{await navigator.clipboard.writeText($('#link').value);btn.textContent='Copied!'}catch{btn.textContent='Select and copy above'}}
+const groups=['Treadmill','Stair climber','Machines','Free weights','More cardio']
+const lists=['Treadmill walk|Treadmill run|Incline walk','Stair climber','Seated row|Lat pulldown|Chest press|Smith machine bench press|Shoulder press|Leg press|Leg extension|Leg curl|Pec fly|Cable row|Ab crunch|Hip abduction|Hip adduction|Triceps press|Biceps curl|Back extension','Dumbbell press|Dumbbell row|Biceps curls|Bench press|Goblet squat|Lunges|Deadlift|Kettlebell swing|Triceps extensions','Rowing machine|Bike|Elliptical|Arc trainer|Recumbent bike']
+function esc(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function time(ms){let n=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function remaining(a){return a.seconds*1000-a.elapsed-(a.start?Date.now()+offset-a.start:0)}
+function tick(){if($('#clock')&&s.active[i])$('#clock').textContent=time(remaining(s.active[i]))}
+function go(p,g){page=p;group=g;render();scrollTo(0,0)}
+function pick(j){if(!busy){i=j;localStorage[key]=j;go('Workout')}}
+async function sync(op='read',extra={}){
+ if(busy){if(op!='read')setTimeout(()=>sync(op,extra),150);return}
+ busy=true
+ try{
+ const old=s?.active[i]
+ const r=await fetch('/api',{method:'POST',body:JSON.stringify({key,i,op,id:old?.id,...extra}),signal:AbortSignal.timeout(5000)})
+ if(!r.ok)throw Error()
+ s=await r.json();offset=s.now-Date.now()
+ $('#error').textContent=''
+ if(old&&!s.active[i]){result=s.log.find(l=>l.id===old.id);page=result?'reward':'Workout'}
+ if(s.active[i])page='timer'
+ const stamp=JSON.stringify([s.active,s.log.length])
+ if(op!='read'||(stamp!==last&&page!='setup'))render()
+ last=stamp
+ }catch(e){$('#error').textContent='Connection lost. Reconnecting… Check your timer before retrying.';console.error(e)}
+ finally{busy=false}
+}
+function join(){const a=s.active[1-i];if(a)sync('start',{name:a.name,seconds:a.seconds,notes:''})}
+function start(e){
+ e.preventDefault()
+ const f=new FormData(e.target),name=(f.get('exercise')||f.get('custom')).trim()
+ if(+f.get('minutes')*60+Number(f.get('seconds'))<5)return alert('Choose at least 5 seconds')
+ if(!name)return alert('Enter an exercise')
+ sync('start',{name,seconds:Math.round(+f.get('minutes')*60)+Number(f.get('seconds')),notes:['lb','sets','reps','mi'].filter(k=>f.get(k)).map(k=>f.get(k)+' '+k).join(' · ')})
+}
+function render(){
+ localStorage[key]=i
+ const a=s.active[i],partner=s.active[1-i],log=s.log.filter(l=>l.i===i),xp=j=>s.log.reduce((v,l)=>v+(l.i===j?l.xp:0),0),level=j=>1+Math.floor(xp(j)/200),hp=1000-s.log.reduce((v,l)=>v+l.damage,0)%1000
+ $('#players').innerHTML=names.map((n,j)=>`<button class="${j===i?'selected':''}" onclick="pick(${j})">${n} · LV ${level(j)}<small>${s.active[j]?'In workout':j===i?'Selected hero':'Switch hero'}</small></button>`).join('')
+ $('main').className=['setup','timer','reward'].includes(page)?'compact':''
+ const boss=`<div class="boss"></div><div class="row"><strong>IRON TITAN</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress>`
+ let html=['Workout','Goals','Log'].includes(page)?'<nav>'+['Workout','Goals','Log'].map(p=>`<button class="${p===page?'selected':''}" onclick="go('${p}')">${p}</button>`).join('')+'</nav>':''
+ if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':partner?names[1-i]+' · '+esc(partner.name):'Solo training'}</b><p>${a.start?'':'Paused'}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div><button class="plain" onclick="invite()">Invite partner</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
+ else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · ${time(partner.seconds*1000)}</button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
+ else if(page==='setup')html+=`<button onclick="go('Workout')">‹ Back</button><h2>${names[i]} · ${groups[group]}</h2><form onsubmit="start(event)"><label>Exercise<select name="exercise" onchange="this.form.custom.hidden=!!this.value">${lists[group].split('|').map(n=>'<option>'+n+'</option>').join('')}<option value="">Custom exercise</option></select></label><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="119" value="10" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[2,5,10,20].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button></form>`
+ else if(page==='reward')html+=`<div class="center">${result.team?'<div class="battle"></div>':boss}<h2>Station complete!</h2>${esc(result.name)} · ${time(result.elapsed)}<h2>★ +${result.xp} XP · ${result.damage} damage</h2><button class="gold" onclick="go('Workout')">Next station</button><button onclick="go('Log')">End workout</button></div>`
+ else if(page==='Goals')html+=boss+`<h2>${names[i]} · Level ${level(i)}</h2>`+[['Next level',xp(i)%200,200],['Station master',log.length,10],['Double Impact',log.filter(l=>l.team).length,5],['Endurance · minutes',Math.floor(log.reduce((v,l)=>v+l.elapsed,0)/60000),60]].map(([n,v,m])=>`<article>${v>=m?'🏆 ':''}${n} · ${v} / ${m}<progress value="${v}" max="${m}"></progress></article>`).join('')
+ else html+=`<h2>${names[i]} · ${xp(i)} XP</h2>`+(log.map(l=>`<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b></article>`).join('')||'Finish a station to record your first workout.')
+ panel.innerHTML=html;tick()
+}
+sync();setInterval(()=>sync(),1500);setInterval(tick,200)
+</script>
