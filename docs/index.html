@@ -124,6 +124,7 @@ async function sync(op='read',extra={}){
  if(previousPage!==page||(op!="read"&&op!="five")||(stamp!==last&&!["setup","Body"].includes(page)))render()
  if(previousPage!==page)scrollTo(0,0)
  last=stamp
+ if(!old&&s.active[i]&&(op==="start"||op==="join"))stationIntro(s.active[i])
  applyRelease()
  }catch(e){$('#error').textContent='Could not save locally. Check browser storage.';console.error(e)}
  finally{busy=false}
@@ -145,7 +146,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='ba1966d320f1e24'
+const installedRelease='4b2cc712b09c6e9'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -240,7 +241,7 @@ function render(){
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
  if(a)html+=`<button class="presence" onclick="document.getElementById('pairBox').showModal()">● Pair phones</button><div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Squad info</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
  else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
- else if(page==='setup')html+=`<button onclick="go('Workout')">‹ Back</button><h2>${names[i]} · ${groups[group]}</h2><form onsubmit="start(event)"><label>Exercise<select name="exercise" onchange="showExercise(this.form)">${library[group].map(n=>'<option>'+n+'</option>').join('')}<option value="">Custom exercise</option></select></label><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="10" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[2,5,10,20].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button></form>`
+ else if(page==='setup')html+=`<button onclick="go('Workout')">‹ Back</button><h2>${names[i]} · ${groups[group]}</h2><form onsubmit="start(event)"><label>Exercise<select name="exercise" onchange="showExercise(this.form)">${library[group].map(n=>'<option>'+n+'</option>').join('')}<option value="">Custom exercise</option></select></label><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="10" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[2,5,10,20].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form>`
  else if(page==='reward'){
  const hit=result
  html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${btn(plan.length?'Next · '+esc(plan[0].name):'Next station','advance()','gold')}${btn('Rest 60s','beginRest(60)')} ${btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"plan=[];go('Log')")}</p></div>`
@@ -263,7 +264,7 @@ function render(){
  }
  else if(page==='Shop')html+='<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
  else if(page==='Studio')html+=showcase()
- else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2>'+['Routines','Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Squad info','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
+ else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Routines','Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Squad info','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
  else if(page==='Body')html=html+bodyPanel()
  else if(page==='Dashboard')html+=dashboard(log)
  else {
@@ -275,7 +276,7 @@ function render(){
  }).join('')||'Finish a station to record your first workout.'
  }
  if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('My routine',"go('Routines')",'plain')
- panel.innerHTML=html;showPresence()
+ panel.innerHTML=html;if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
  if(page==='setup')showExercise($('form'))
  if(page==='Body')loadPhotos()
  tick()
@@ -299,6 +300,60 @@ async function erase(id){if(confirm('Remove this check-in?'))(await localDB()).d
 async function loadPhotos(){const el=$('#photos'),req=(await localDB()).getAll();req.onsuccess=()=>el.innerHTML=req.result.filter(r=>r.who===key+i).reverse().map(r=>`<article>${new Date(r.id).toLocaleDateString()} · ${r.weight||'—'} lb · ${r.waist||'—'} in ${r.photo.size?'<img width="100%" src="'+URL.createObjectURL(r.photo)+'">':''}${btn('Remove','erase('+r.id+')')}</article>`).join('')}
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s.log)]));a.download='squad-log.json';a.click()}
 async function restore(input){try{const rows=JSON.parse(await input.files[0].text());if(s.log.length||!Array.isArray(rows)||!rows.length)throw Error();sync('restore',{rows})}catch{toast('Choose a log file with an empty squad')}}
+function moveIntro(name){
+ const group=library.findIndex(list=>list.includes(name))
+ if(group===0)return ['Speed burst','#19eaff','race']
+ if(group===1)return ['Sky climb','#ffae33','rise']
+ if(/row|pull/i.test(name))return ['Tidal force','#45ffdf','wave']
+ if(group===3)return ['Iron rush','#ff7155','slam']
+ if(group===4)return ['Overdrive','#96ff56','race']
+ return ['Power surge','#cb92ff','slam']
+}
+function stationIntro(station,preview=false){
+ if(!preview&&(localStorage.cutscenes==='off'||document.hidden||remaining(station)<3000))return
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(reduced&&!preview)return
+ const [move,color,style]=moveIntro(station.name)
+ const layer=document.createElement('dialog')
+ const armored=stats(s,i,s.now).lv>=5
+ layer.className='entry '+style
+ layer.style.setProperty('--accent',color)
+ layer.setAttribute('aria-label','Exercise intro')
+ const streaks=Array.from({length:24},(_,n)=>`<i style="top:${n*4}%;animation-delay:-${n*71}ms;width:${12+n*17%42}%;height:${1+n%3}px"></i>`).join('')
+ layer.innerHTML=`<div class="entryLines">${streaks}</div>
+ <div class="entryPanel">
+ <div class="entryMeta"><strong>${names[i]} ▸ ${preview?'PREVIEW':station.team?'SQUAD':'TRAINING'}</strong><time>${time(preview?600000:remaining(station))}</time></div>
+ <div class="entryArt">${heroFrame(i,armored)}<div class="entryGear">${equipment(station.name)}</div></div>
+ <div class="entryHit"><svg viewBox="0 0 500 100" aria-hidden="true"><path pathLength="1" d="M-20 99L193 48 151 77 360 18 319 50 520 0"/></svg></div>
+ <div class="entryWords"><strong>${move}</strong><div>${esc(station.name)}</div></div>
+ </div><button>Tap to skip</button>`
+ document.body.append(layer)
+ const dismiss=()=>{clearTimeout(end);clearInterval(clock);layer.close();layer.remove()}
+ const clock=setInterval(()=>{
+  if(preview)return
+  if(s.active[i]?.id!==station.id||!station.start||document.hidden)return dismiss()
+  layer.querySelector('time').textContent=time(remaining(station))
+ },100)
+ const end=setTimeout(dismiss,1800)
+ layer.onclick=dismiss
+ layer.oncancel=dismiss
+ layer.showModal()
+ if(sound&&audio){
+  const t=audio.currentTime
+  const hit=audio.createOscillator(),volume=audio.createGain()
+  hit.connect(volume);volume.connect(audio.destination)
+  hit.frequency.setValueAtTime(220,t+.6)
+  hit.frequency.exponentialRampToValueAtTime(45,t+.85)
+  volume.gain.setValueAtTime(.11,t+.6)
+  volume.gain.exponentialRampToValueAtTime(.001,t+.9)
+  hit.start(t+.6);hit.stop(t+.91)
+ }
+}
+function previewStation(){
+ const f=$('form[onsubmit="start(event)"]')
+ stationIntro({name:f.exercise.value||f.custom.value.trim()||'Custom exercise'},true)
+}
+
 function scene(content,duration){
  document.querySelector('.scene')?.remove()
  const layer=document.createElement('div');layer.className='scene';layer.innerHTML='<div>'+content+'<small>Tap to skip</small></div>';document.body.append(layer);layer.onclick=()=>layer.remove();setTimeout(()=>layer.remove(),duration)
@@ -358,3 +413,33 @@ nav{gap:4px;margin-top:14px}nav button{font-size:14px}header{align-self:start;po
 <p><b>iPhone or iPad</b> · Tap Share → Add to Home Screen.</p>
 <p>Use a regular browser window. Your saves stay in this browser.</p>
 <form method="dialog"><button class="gold">Got it</button></form></dialog>
+
+<style>
+.entry{position:fixed;inset:0;margin:0;border:none;padding:0;width:100%;max-width:none;height:100%;max-height:none;overflow:hidden;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 30%,#07142b),#030915 75%);color:white;cursor:pointer}
+.entry[open]{display:grid;place-items:center;animation:entryOut 1.8s both}
+.entry::backdrop{background:transparent}
+.entryPanel{position:relative;width:min(92vw,67dvh,570px);text-align:center}
+.entryMeta{display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-size:clamp(14px,2.5dvh,24px);padding:0 3%}
+.entryMeta time{color:white;font:bold italic 1.35em system-ui;font-variant-numeric:tabular-nums}
+.entryArt{position:relative;isolation:isolate;margin:2% 0 -10%;aspect-ratio:1.19;clip-path:polygon(0 12%,100% 0,100% 88%,0 100%);background:var(--accent);animation:entryReveal .27s ease-out both}
+.entryArt .fighter{position:absolute;inset:1% 0 auto;width:100%;max-width:none;border:none;border-radius:0;animation:entryFrames 1.8s steps(1,end) both}
+.entryGear{position:absolute;bottom:7%;right:0;width:44%;background:#06132be6;border:2px solid var(--accent);border-radius:16px;animation:entryGear .3s .48s cubic-bezier(.1,.7,.25,1.25) both}
+.rise .entryGear{--dy:130%;--dx:0%}.race .entryGear{--dx:-230%}.wave .entryGear{--dx:130%;--dy:45%}.slam .entryGear{--dy:-230%;--dx:0%}
+.entryWords{position:relative;animation:entryCaption .25s .59s both;text-transform:uppercase;transform:rotate(-5deg);overflow-wrap:anywhere}
+.entryWords strong{display:block;font-size:min(10vw,7dvh,60px);letter-spacing:-.05em;color:#ffde29;text-shadow:2px 3px #bd3e06,4px 6px #040a15;-webkit-text-stroke:1px #120e0e}
+.entryWords div{background:#071124;border-block:2px solid var(--accent);font:900 italic min(5vw,3.4dvh,30px) system-ui;padding:2% 4%}
+.entryHit{position:absolute;inset:54% -10% auto;pointer-events:none;filter:drop-shadow(0 0 7px var(--accent))}
+.entryHit path{fill:none;stroke:white;stroke-width:5;stroke-dasharray:1;animation:entryBolt .48s .38s both}
+.entryLines{position:absolute;inset:-30%;transform:rotate(-12deg);opacity:.5}
+.rise .entryLines{transform:rotate(-70deg)}.slam .entryLines{transform:rotate(75deg)}
+.entryLines i{position:absolute;left:0;background:linear-gradient(90deg,transparent,var(--accent));animation:entryLine .52s infinite linear}
+.entry button{position:absolute;bottom:4%;border:none;background:#050e1d99;font-size:14px;color:white}
+@keyframes entryLine{from{transform:translateX(-100%)}to{transform:translateX(150vw)}}
+@keyframes entryReveal{from{clip-path:polygon(0 52%,100% 40%,100% 40%,0 52%)}}
+@keyframes entryFrames{0%{background-position-x:0}18%{background-position-x:33.333%}35%{background-position-x:66.667%}68%,100%{background-position-x:100%}}
+@keyframes entryCaption{from{transform:translateX(-120%) rotate(-5deg)}}
+@keyframes entryGear{from{transform:translate(var(--dx),var(--dy,0%))}}
+@keyframes entryBolt{from{stroke-dashoffset:1}to{stroke-dashoffset:-1}}
+@keyframes entryOut{0%,86%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.entryLines,.entryHit{display:none}}
+</style>
