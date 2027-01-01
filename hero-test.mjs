@@ -21,6 +21,7 @@ for(const file of ['index.html','docs/index.html']){
  assert(!next.dialog.open)
  assert.equal(next.run('i'),1)
  next.run('pick(0)')
- assert.equal(launch().run('i'),0)
+ assert.equal(launch().run('i'),1)
+ assert(!code.includes('Switch hero'))
  console.log(file,'selection and persistence passed')
 }
