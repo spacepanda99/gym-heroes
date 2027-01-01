@@ -110,6 +110,7 @@ function startRoutine(id){
  if(s.active[i])return go('timer')
  const r=myLists().find(r=>r.id===id)
  if(!r?.items.length)return toast('Add an exercise first')
+ localStorage.setItem(usesKey(id),String(timesUsed(r)+1))
  setRun({sessionId:crypto.randomUUID(),name:r.name,items:r.items.map(x=>({...x})),pos:0,station:null})
  startNext()
  const path=routineMusic(id)
@@ -158,6 +159,21 @@ function resumeCard(){
  const next=run.items[run.pos]
  if(!next)return ''
  return `<article><small>${esc(run.name)} in progress</small><strong>Next: ${esc(next.name)} · ${duration(next.seconds)}</strong>${btn('Continue routine','startNext()','gold')} ${btn('End routine','endRoutine()','plain')}</article>`
+}
+// Home screen: the three most used routines, with an arrow for the rest.
+let allOnHome=false
+const usesKey=id=>'gym:uses:'+i+':'+id
+function timesUsed(r){
+ const logged=new Set(s.log.filter(l=>l.i===i&&l.routineName===r.name).map(l=>l.sessionId||l.id)).size
+ return Math.max(logged,Number(localStorage.getItem(usesKey(r.id)))||0)
+}
+function toggleHomeRoutines(){allOnHome=!allOnHome;render()}
+function homeRoutines(){
+ const sorted=[...myLists()].sort((a,b)=>timesUsed(b)-timesUsed(a))
+ const more=sorted.length-3
+ return '<div class="homeRoutines"><h2>My routines</h2>'+sorted.slice(0,allOnHome?sorted.length:3).map(r=>`<div class="homeRoutine"><button class="openRoutine" onclick="editRoutine('${r.id}')">${esc(r.name)}<small>${r.items.length} exercises · ${total(r.items)}</small></button><button class="gold" aria-label="Start ${attr(r.name)}" onclick="startRoutine('${r.id}')">▶ Start</button></div>`).join('')+
+ (more>0?`<button class="moreRoutines" aria-expanded="${allOnHome}" onclick="toggleHomeRoutines()">${allOnHome?'▲ Show less':'▼ '+more+' more'}</button>`:'')+
+ btn('+ Create routine','createRoutine()','plain')+'</div>'
 }
 function routinesView(){
  return '<h2>Routines</h2>'+resumeCard()+btn('+ Create routine','createRoutine()','gold')+(myLists().map(r=>`<article><button class="editName" onclick="nameRoutine('${r.id}')">${esc(r.name)} ✎</button><small>${r.items.length} exercises · ${total(r.items)}</small><small>${r.items.map(x=>esc(x.name)).join(' → ')}</small><p>${btn('▶ Start',"startRoutine('"+r.id+"')",'gold')} ${btn('Edit',"editRoutine('"+r.id+"')")} ${btn('Delete',"deleteRoutine('"+r.id+"')",'plain')}</p></article>`).join('')||'<p>No routines yet.</p>')
