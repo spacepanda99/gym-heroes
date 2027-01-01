@@ -42,7 +42,29 @@ function equipment(name=''){
     art=base+line('21 73L10 46M39 71L103 17M57 73L109 31')+line('16 47L26 66H49',cyan,10)+line('67 25L95 59',rim,8)+wheel(87,39,12)
   }else{
     art=base+tower
-    if(is(/cable|lat pull|assisted/)){
+    if(is(/seated row/)){
+      art+=seat+line('86 75V42L70 30')+line('70 26L76 40',cyan,8)+line('86 43L107 23V44')+line('107 31V45',gold,5)+wheel(87,43,6)
+    }else if(is(/pec fly|rear delt/)){
+      art+=line('72 75V12M48 15H99M49 15V51M99 15V51')+wheel(72,14,6)+block(64,22,16,30,pad,cyan)+block(58,54,29,7)+line(is(/rear/)?'43 32V47M105 32V47':'51 31V47M97 31V47',gold,6)
+    }else if(is(/leg curl/)){
+      art+=line('50 74V45H93V74')+line('44 45L68 36L94 43',cyan,10)+line('91 43L109 24')+wheel(91,43,6)+wheel(108,24,8,gold)
+    }else if(is(/hip abduction|hip adduction/)){
+      art+=line('75 75V26')+block(62,13,26,29,pad,cyan)+block(57,44,36,9)+line(is(/abduction/)?'75 53L47 67M75 53L105 67':'75 53L63 67M75 53L88 67')+wheel(75,53,5)+line(is(/abduction/)?'51 47L45 60M100 47L106 60':'60 46L64 60M91 46L88 60',gold,7)
+    }else if(is(/assisted/)){
+      art+=line('51 74V10H99V74M40 11H111M52 36H68M83 36H99')+block(61,48,28,8,pad,cyan)+line('74 56V74')+line(is(/dip/)?'55 36H68M83 36H96':'40 11H56M94 11H111',gold,6)
+    }else if(is(/cable row/)){
+      art+=line('44 72L55 44M67 75V58H108')+block(66,54,40,8,pad,cyan)+line('31 57L67 40',rim,2)+line('63 34L70 46',gold,4)+wheel(34,56,5)
+    }else if(is(/cable/)){
+      const y=is(/pushdown/)?11:is(/face/)?28:is(/wood/)?60:18
+      art+=line('35 10H94V74M88 13V72')+wheel(91,y,6)+line('91 '+y+'L60 38',rim,2)+line(is(/pushdown/)?'49 38H71':'60 38L49 32M60 38L48 46',gold,4)
+      if(is(/crossover/))art+=line('32 18L55 38',rim,2)+wheel(32,18,6)
+    }else if(is(/biceps curl/)){
+      art+=seat+line('90 74V35L105 45')+line('68 23L93 40',cyan,10)+wheel(91,37,5)+line('103 43V54',gold,5)
+    }else if(is(/back extension|hip thrust/)){
+      art+=line('52 74L81 34M65 58L102 74')+line(is(/back/)?'70 29L91 39':'64 40H97',cyan,10)+wheel(52,59,7,gold)
+    }else if(is(/ab crunch|torso rotation/)){
+      art+=seat+line('51 74V24L78 14L99 33')+wheel(76,16,7)+line('49 24V44',cyan,8)+line(is(/torso/)?'81 26H102':'83 19L101 36',gold,7)
+    }else if(is(/lat pull/)){
       art+=line('26 12H88V19')+wheel(84,15,6)+line(is(/cable row/)?'28 68L83 55':'84 16V28',rim,2)+line(is(/cable row/)?'81 50L85 60':'58 34L66 28H102L110 34',cyan,4)+(is(/lat pull|cable row/)?seat:'')
     }else if(is(/leg|glute|hip|calf/)){
       art+=seat+line('42 73V34L54 51M84 55L101 64')+line('46 31L54 47',cyan,9)+wheel(84,53,5)+wheel(101,64,7,gold)

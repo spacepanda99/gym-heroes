@@ -111,7 +111,6 @@ history.replaceState(null,'',location.pathname)
 function invite(){ $('#link').value=location.href+'#'+key+'/'+(1-i);$('dialog').showModal()}
 async function copyLink(btn){$('#link').select();try{await navigator.clipboard.writeText($('#link').value);btn.textContent='Copied!'}catch{btn.textContent='Select and copy above'}}
 const groups=['Treadmill','Stair climber','Machines','Free weights','More cardio']
-const lists=['Treadmill walk|Treadmill run|Incline walk','Stair climber','Seated row|Lat pulldown|Chest press|Smith machine bench press|Shoulder press|Leg press|Leg extension|Leg curl|Pec fly|Cable row|Ab crunch|Hip abduction|Hip adduction|Triceps press|Biceps curl|Back extension','Dumbbell press|Dumbbell row|Biceps curls|Bench press|Goblet squat|Lunges|Deadlift|Kettlebell swing|Triceps extensions','Rowing machine|Bike|Elliptical|Arc trainer|Recumbent bike']
 function esc(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function time(ms){let n=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function remaining(a){return a.seconds*1000-a.elapsed-(a.start?Date.now()+offset-a.start:0)}
@@ -207,23 +206,66 @@ function boot(){if(i!==null)startSquad()
  if(Date.now()>=rest){rest=0;cue('Rest complete');toast('Rest complete');$('#rest')?.remove()}}
  },200)
 }
+function gallery(){
+ const tiles=library[group].map((name,k)=>{
+  const areas=muscleTargets(name).join(' · ')
+  return `<button type="button" class="stationCard" aria-label="${name}" onclick="chooseStation(${k})">${equipment(name)}<strong>${name}</strong><small>${areas}</small></button>`
+ }).join('')
+ return `<div id="gallery"><button onclick="go('Workout')">‹ Equipment</button>
+ <h2>${groups[group]}</h2>
+ ${library[group].length>6?'<input id="findGear" type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterGear(this.value)">':''}
+ <div class="stationGrid">${tiles}</div>
+ <p hidden id="noGear">No matching equipment. Try another name or add a custom exercise.</p>
+ <button type="button" class="plain" onclick="chooseStation(-1)">+ Custom exercise</button></div>`
+}
+function filterGear(query){
+ const cards=document.querySelectorAll('.stationCard')
+ const words=query.toLowerCase().trim().split(/\s+/)
+ let count=0
+ for(const card of cards){
+  const text=card.textContent.toLowerCase()
+  card.hidden=!words.every(word=>text.includes(word))
+  if(!card.hidden)count++
+ }
+ $('#noGear').hidden=count>0
+}
+let galleryPosition=0
+function chooseStation(k){
+ galleryPosition=scrollY
+ const f=$('#stationForm')
+ f.reset()
+ f.exercise.value=library[group][k]||''
+ $('#stationTitle').textContent=f.exercise.value||'Custom exercise'
+ showExercise(f)
+ $('#gallery').hidden=true
+ $('#settings').hidden=false
+ scrollTo(0,0)
+}
+function backToGallery(){
+ $('#settings').hidden=true
+ $('#gallery').hidden=false
+ scrollTo(0,galleryPosition)
+}
 function showExercise(f){
  const n=f.exercise.value
  f.custom.hidden=!!n
  $('#illustration').innerHTML=n?`<div class="row">${equipment(n)}${muscles(n)}</div><small>${muscleTargets(n).join(' • ')}</small>`:''
  const l=stats(s,i,s.now).log.find(l=>l.name===n)
  $('#previous').innerHTML=l?'Last time · '+time(l.elapsed)+' '+esc(l.notes):''
- if(l)fill(f,l)
+ if(l)fill(f,l,false)
  else for(let k of ['lb','sets','reps','mi'])if(f[k])f[k].value=''
 }
-function fill(f,l){
+function fill(f,l,restoreTime=true){
+ if(restoreTime){
  f.minutes.value=Math.floor(l.seconds/60);f.seconds.value=l.seconds%60
+ }
  for(let k of ['lb','sets','reps','mi'])if(f[k])f[k].value=l.notes.match(new RegExp('([0-9.]+) '+k))?.[1]||''
 }
 function repeatStation(index){
  const l=recents[index]
  go('setup',Math.max(0,library.findIndex(g=>g.includes(l.name))))
- const f=$('form');f.exercise.value=l.name;showExercise(f);f.custom.value=l.name;fill(f,l)
+ chooseStation(library[group].indexOf(l.name))
+ const f=$('#stationForm');f.custom.value=l.name;fill(f,l)
 }
 function saved(op,index){sync(op,{ref:recents[index].id})}
 function runPlan(){plan=s.heroes[i].routines.map(id=>recents.find(l=>l.id===id)).filter(Boolean);advance()}
@@ -247,7 +289,7 @@ function render(){
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
  if(a)html+=`<div class="presence" role="status">● Not paired</div><div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Invite partner</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
  else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
- else if(page==='setup')html+=`<button onclick="go('Workout')">‹ Back</button><h2>${names[i]} · ${groups[group]}</h2><form onsubmit="start(event)"><label>Exercise<select name="exercise" onchange="showExercise(this.form)">${library[group].map(n=>'<option>'+n+'</option>').join('')}<option value="">Custom exercise</option></select></label><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="10" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[2,5,10,20].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form>`
+ else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="30" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[5,10,20,30].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
  const hit=result
  html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${btn(plan.length?'Next · '+esc(plan[0].name):'Next station','advance()','gold')}${btn('Rest 60s','beginRest(60)')} ${btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"plan=[];go('Log')")}</p></div>`
@@ -283,7 +325,7 @@ function render(){
  }
  if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('My routine',"go('Routines')",'plain')
  panel.innerHTML=html;if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
- if(page==='setup')showExercise($('form'))
+
  if(page==='Body')loadPhotos()
  tick()
 }
@@ -328,7 +370,7 @@ function stationIntro(station,preview=false){
  const streaks=Array.from({length:24},(_,n)=>`<i style="top:${n*4}%;animation-delay:-${n*71}ms;width:${12+n*17%42}%;height:${1+n%3}px"></i>`).join('')
  layer.innerHTML=`<div class="entryLines">${streaks}</div>
  <div class="entryPanel">
- <div class="entryMeta"><strong>${names[i]} ▸ ${preview?'PREVIEW':station.team?'SQUAD':'TRAINING'}</strong><time>${time(preview?600000:remaining(station))}</time></div>
+ <div class="entryMeta"><strong>${names[i]} ▸ ${preview?'PREVIEW':station.team?'SQUAD':'TRAINING'}</strong><time>${time(preview?station.seconds*1000:remaining(station))}</time></div>
  <div class="entryArt">${heroFrame(i,armored)}<div class="entryGear">${equipment(station.name)}</div></div>
  <div class="entryHit"><svg viewBox="0 0 500 100" aria-hidden="true"><path pathLength="1" d="M-20 99L193 48 151 77 360 18 319 50 520 0"/></svg></div>
  <div class="entryWords"><strong>${move}</strong><div>${esc(station.name)}</div></div>
@@ -356,8 +398,8 @@ function stationIntro(station,preview=false){
  }
 }
 function previewStation(){
- const f=$('form[onsubmit="start(event)"]')
- stationIntro({name:f.exercise.value||f.custom.value.trim()||'Custom exercise'},true)
+ const f=$('#stationForm')
+ stationIntro({seconds:Number(f.minutes.value)*60+Number(f.seconds.value),name:f.exercise.value||f.custom.value.trim()||'Custom exercise'},true)
 }
 
 function scene(content,duration){
@@ -448,4 +490,15 @@ nav{gap:4px;margin-top:14px}nav button{font-size:14px}header{align-self:start;po
 @keyframes entryBolt{from{stroke-dashoffset:1}to{stroke-dashoffset:-1}}
 @keyframes entryOut{0%,86%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.entryLines,.entryHit{display:none}}
+</style>
+<style>
+.stationGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.stationCard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:9px 6px;border:1px solid #4175a1;border-radius:13px;background:radial-gradient(ellipse at 50% 35%,#1d4869,#0b1931 73%);box-shadow:0 4px 0 #030b18}
+.stationCard[hidden],#gallery[hidden],#settings[hidden]{display:none}
+.stationCard svg{width:95%;height:clamp(90px,26vw,127px);margin-bottom:6px}
+.stationCard strong{font-size:clamp(16px,4vw,20px);line-height:1.15}
+.stationCard small{font-size:12px;color:#8adcef}
+.stationCard:focus-visible,.stationCard:hover{border-color:cyan;box-shadow:0 0 14px #00cbff44}
+#findGear{position:sticky;top:6px;z-index:2;background:#112746;box-shadow:0 3px 10px #020b1c}
+#stationForm [hidden]{display:none}
 </style>
