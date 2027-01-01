@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repair phone pairing · Gym Heroes</title>
+<style>
+body{background:radial-gradient(circle at top,#133a63,#050e20);color:#f5fbff;min-height:100dvh;display:grid;place-items:center;margin:0;font:17px/1.5 system-ui}
+main{width:min(86%,390px)}strong{color:#48eaff;font-style:italic;letter-spacing:2px}h1{line-height:1.08;font-style:italic}
+button{width:100%;padding:17px;border:0;border-radius:9px;color:#081327;background:#ffda19;font:900 italic 20px system-ui;cursor:pointer}
+small{display:block;color:#bfcee6;margin:16px 0}
+</style>
+<main><strong>⚡ GYM HEROES</strong><h1>Repair phone pairing</h1>
+<p>Close any other Gym Heroes tabs or windows on this phone first.</p>
+<p>This forgets the old pairing and reloads the app. Your hero, workouts, rewards and photos stay on this device.</p>
+<button id="repair">Reset pairing &amp; reload</button>
+<small id="notice" role="status">Run this once on each phone.</small></main>
+<script>
+const button=document.getElementById('repair')
+button.onclick=async()=>{
+ button.disabled=true
+ const notice=document.getElementById('notice')
+ notice.textContent='Refreshing Gym Heroes…'
+ try{
+  const root=new URL('./',location.href)
+  const target=new URL('?refresh='+Date.now(),root)
+  const response=await fetch(target,{cache:'reload'})
+  if(!response.ok||!(await response.text()).includes('gymRepairPending'))throw Error()
+  if(window.caches){
+   for(const name of await caches.keys()){
+    const cache=await caches.open(name)
+    for(const request of await cache.keys()){
+     if(request.url.startsWith(root.href))await cache.delete(request)
+    }
+   }
+  }
+  sessionStorage.removeItem('gymUpdate')
+  sessionStorage.intro='1'
+  sessionStorage.gymRepairPending='1'
+  localStorage.removeItem('gymPair')
+  location.replace(target.href)
+ }catch{
+  button.disabled=false
+  notice.textContent='Could not refresh. Check your internet connection, then try again.'
+ }
+}
+</script></html>

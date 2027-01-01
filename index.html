@@ -122,7 +122,7 @@ function pick(j){
  const chosen=localStorage.getItem(deviceHero)
  i=chosen==='0'||chosen==='1'?Number(chosen):j
  localStorage.setItem(deviceHero,String(i))
- $('#heroPick').close();startPresence()
+ $('#heroPick').close();startSquad()
  sync()
 }
 async function sync(op='read',extra={}){
@@ -180,7 +180,15 @@ function applyRelease(){
  refreshing=true
  location.reload()
 }
-function boot(){if(i!==null)startPresence()
+function startSquad(){
+ const repairing=sessionStorage.gymRepairPending==='1'
+ if(repairing){
+  delete sessionStorage.gymRepairPending
+  pairHomeAction()
+ }
+ startPresence()
+}
+function boot(){if(i!==null)startSquad()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
  document.addEventListener('click',()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}})

@@ -111,7 +111,7 @@ function savePair(code){
  localStorage.gymPair=code
  document.querySelector('#joinCode').value=''
  document.querySelector('#pairError').textContent=''
- if(changed)restartPeer()
+ if(changed||!channel?.open)restartPeer()
  else pulse()
 }
 function joinWithCode(){
@@ -131,8 +131,11 @@ function restartPeer(){
 }
 window.addEventListener('storage',event=>{
  if(event.key!=='gymPair')return
- pair=localStorage.getItem('gymPair')
- restartPeer()
+ // A newer tab owns the pairing. Do not claim its PeerJS ID.
+ const old=peer
+ peer=null;channel=null;lastSignal=0;pair=null
+ old?.destroy()
+ showPresence()
 })
 function transmit(){
  if(channel?.open)channel.send({present:!document.hidden,checkin:here()})
@@ -179,6 +182,11 @@ function pulse(){
  if(peer.open&&i===0&&!channel)attach(peer.connect(other,{reliable:true,serialization:'json'}))
  transmit()
 }
+window.addEventListener('pagehide',()=>{
+ const old=peer
+ peer=null;channel=null;lastSignal=0
+ old?.destroy()
+})
 function startPresence(){
  locateGym()
 

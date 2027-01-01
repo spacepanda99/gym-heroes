@@ -81,7 +81,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 <form method="dialog"><button class="plain">Done</button></form>
 <details><summary>Privacy &amp; unpair</summary>
 <small>Keep your code private. PeerJS helps connect your phones and can see IP addresses. Only presence and check-in status are shared.</small>
-<button hidden id="disconnect" onclick="disconnectPair()">Unpair</button></details>
+<a style="color:#7feaff" href="./repair.html">Reset pairing &amp; reload</a><br><button hidden id="disconnect" onclick="disconnectPair()">Unpair</button></details>
 </dialog>
 <style>
 #pairHome{width:94%;margin:12px auto 0;display:block}
@@ -96,7 +96,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 .presence[data-live=together]{color:#ffe06e;border-color:gold;background:#483008;box-shadow:0 0 16px #ffd00044}
 </style>
-<script src="./peer.js"></script><script src="./presence.js?v=523f6c4bebd12dd"></script><script src="./art.js"></script><script src="./equipment.js"></script><script type="module">import * as game from "./game.js"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=4999513d270f49a"></script><script src="./presence.js?v=4999513d270f49a"></script><script src="./art.js?v=4999513d270f49a"></script><script src="./equipment.js?v=4999513d270f49a"></script><script type="module">import * as game from "./game.js?v=4999513d270f49a"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -121,7 +121,7 @@ function pick(j){
  const chosen=localStorage.getItem(deviceHero)
  i=chosen==='0'||chosen==='1'?Number(chosen):j
  localStorage.setItem(deviceHero,String(i))
- $('#heroPick').close();startPresence()
+ $('#heroPick').close();startSquad()
  sync()
 }
 async function sync(op='read',extra={}){
@@ -161,7 +161,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='523f6c4bebd12dd'
+const installedRelease='4999513d270f49a'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -175,13 +175,21 @@ function applyRelease(){
  if(Date.now()-lastAttempt<60000)return
  sessionStorage.gymUpdate=Date.now()
  refreshing=true
- location.reload()
+ location.replace(location.pathname+'?release='+encodeURIComponent(s.release))
+}
+function startSquad(){
+ const repairing=sessionStorage.gymRepairPending==='1'
+ if(repairing){
+  delete sessionStorage.gymRepairPending
+  pairHomeAction()
+ }
+ startPresence()
 }
 
 let currentRelease=installedRelease
 async function checkPages(){
  try{
- const response=await fetch('./release.json',{cache:'no-store'})
+ const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store'})
  if(response.ok)currentRelease=(await response.json()).release
  }catch{}
 }
@@ -197,7 +205,7 @@ function localGame(action){
  }
  return navigator.locks?navigator.locks.request('gym-heroes',run):run()
 }
-function boot(){checkPages();window.addEventListener("pageshow",checkPages);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkPages()});setInterval(checkPages,60000);if(i!==null)startPresence()
+function boot(){checkPages();window.addEventListener("pageshow",checkPages);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkPages()});setInterval(checkPages,60000);if(i!==null)startSquad()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
  document.addEventListener('click',()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}})
