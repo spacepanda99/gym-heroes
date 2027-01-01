@@ -1,5 +1,4 @@
 // Pairing has its own random ID, never the workout room key.
-let incomingPair=location.hash.match(/^#pair=([a-f0-9]{32}|[A-HJ-NP-Z2-9]{12})$/)?.[1]
 let pair=localStorage.getItem('gymPair'),peer,channel,lastSignal=0,partnerAtGym=false,started=0,issue=''
 // Club coordinates from https://www.planetfitness.com/gyms/coos-bay-or
 let automatic=localStorage.gymAuto==='1',gpsUntil=0,locationEpoch=0
@@ -63,7 +62,7 @@ function showPresence(){
  if(i===null)return
  const status=squadState(Date.now(),lastSignal,here(),partnerAtGym)
  const partner=names[1-i]
- const message=!pair?'Pair phones':status==='together'?'Together • Coos Bay':status==='online'?'Connected • '+partner+(partnerAtGym?' checked in':' online'):issue||'Waiting for '+partner
+ const message=!pair?'Not paired':status==='together'?'Together • Coos Bay':status==='online'?'Connected • '+partner+(partnerAtGym?' checked in':' online'):issue||'Waiting for '+partner
  for(const el of document.querySelectorAll('.presence')){
  el.dataset.live=status
  el.textContent=(status==='together'?'⚡ ':'● ')+message+(here()&&status!=='together'?' · You’re checked in':'')
@@ -73,17 +72,26 @@ function showPresence(){
  document.querySelector('#gpsStatus').textContent=automatic?gpsStatus:here()?'Manually checked in':'Automatic check-in off'
  document.querySelector('#checkin').textContent=automatic?(here()?'Check out & turn off GPS':'Switch to manual check-in'):here()?'Check out':'Check in for 2 hours'
  document.querySelector('#disconnect').hidden=!pair
- const invite=incomingPair&&incomingPair!==pair
- const short=pair?.length===12
- document.querySelector('#pairAction').textContent=invite?'Accept pairing':!pair?'Create code':short?'Reconnect':'Create new code'
- document.querySelector('#pairAction').hidden=status!=='away'&&!invite
- document.querySelector('#pairCode').textContent=short?pair.match(/.{4}/g).join(' '):''
- document.querySelector('#pairCode').hidden=!short
- document.querySelector('#pairLink').hidden=!pair
- document.querySelector('#joinForm').hidden=status!=='away'||!!invite
- document.querySelector('#pairHelp').textContent=invite?'Accept this private invitation to pair with '+partner+'.':status!=='away'?'Your phones are connected. Keep both apps open.':short?'Both phones must show the same code. If they differ, enter Mike’s code on Vickie’s phone.':i===0?'Mike, create a code here. Leave this screen open for Vickie.':'Vickie, type the code from Mike’s phone below and tap Join Mike.'
- document.querySelector('#joinButton').textContent='Join '+partner
- document.querySelector('#pairHint').textContent=status!=='away'?'':!navigator.onLine?'Phone offline. Connect to the internet.':issue||(!pair?'Only one phone needs to create a code.':short?'If codes match, keep one tab open per phone. Try mobile data if gym Wi-Fi blocks the connection.':'Already waiting? Create a new code on Mike’s phone only.')
+ const live=status!=='away'
+ const numeric=/^\d{10}$/.test(pair)
+ const action=document.querySelector('#pairHome')
+ action.textContent=live?'Pairing settings':i===0?'Generate code':'Enter Mike’s code'
+ document.querySelector('#pairAction').hidden=i!==0||live
+ document.querySelector('#pairAction').textContent=numeric?'Generate a new code':'Generate code'
+ document.querySelector('#pairCode').hidden=!numeric||live
+ document.querySelector('#pairCode').textContent=numeric?pair.slice(0,5)+' '+pair.slice(5):''
+ document.querySelector('#joinForm').hidden=i!==1||live
+ document.querySelector('#pairHelp').textContent=live?'Connected! Both phones will remember this pairing.':i===0?(numeric?'Enter this code on Vickie’s phone. Keep both apps open.':'Generate a code for Vickie.'):'Type the code shown on Mike’s phone.'
+ document.querySelector('#pairHint').textContent=live?'':!navigator.onLine?'Connect to the internet.':pair&&numeric?'If the codes match but you stay disconnected, close duplicate tabs and try mobile data.':''
+}
+function pairHomeAction(){
+ if(i===null)return
+ const live=squadState(Date.now(),lastSignal,here(),partnerAtGym)!=='away'
+ document.querySelector('#pairError').textContent=''
+ if(i===0&&!live)generateCode()
+ showPresence()
+ document.querySelector('#pairBox').showModal()
+ if(i===1&&!live)document.querySelector('#joinCode').focus()
 }
 function disconnectPair(){
  localStorage.removeItem('gymPair')
@@ -91,55 +99,40 @@ function disconnectPair(){
  const old=peer;channel=null;peer=null;old?.destroy()
  showPresence()
 }
-function makeCode(){
- const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
- return Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>alphabet[b%32]).join('')
+function generateCode(){
+ if(i!==0)return
+ const digits=Array.from(crypto.getRandomValues(new Uint32Array(10)),n=>n%10).join('')
+ savePair(digits)
 }
 function savePair(code){
- if(!/^(?:[A-HJ-NP-Z2-9]{12}|[a-f0-9]{32})$/.test(code))return false
- if(pair!==code)disconnectPair()
+ if(!/^\d{10}$/.test(code))return
+ const changed=code!==pair
  pair=code
  localStorage.gymPair=code
- incomingPair=null
  document.querySelector('#joinCode').value=''
  document.querySelector('#pairError').textContent=''
- pulse()
- return true
+ if(changed)restartPeer()
+ else pulse()
 }
 function joinWithCode(){
- const input=document.querySelector('#joinCode').value.trim()
- const code=input.split('#pair=').pop().replace(/[\s-]/g,'')
- if(!savePair(code.length===32?code.toLowerCase():code.toUpperCase())){
- document.querySelector('#pairError').textContent='Check the code on the other phone and try again.'
+ if(i!==1)return
+ const code=document.querySelector('#joinCode').value.replace(/[\s-]/g,'')
+ if(!/^\d{10}$/.test(code)){
+ document.querySelector('#pairError').textContent='Enter all 10 digits from Mike’s phone.'
+ return
  }
-}
-function linkDevices(){
- if(incomingPair&&incomingPair!==pair)return savePair(incomingPair)
- if(!pair||pair.length===32)return savePair(makeCode())
- restartPeer()
+ savePair(code)
+ document.querySelector('#joinCode').blur()
 }
 function restartPeer(){
  const old=peer;peer=null;channel=null;lastSignal=0;issue=''
  old?.destroy()
  pulse()
 }
-async function copyPairLink(){
- const url=location.origin+location.pathname+'#pair='+pair
- try{await navigator.clipboard.writeText(url);document.querySelector('#pairError').textContent='Link copied. Send it privately to '+names[1-i]+'.'}
- catch{prompt('Copy this private pairing link',url)}
-}
 window.addEventListener('storage',event=>{
  if(event.key!=='gymPair')return
  pair=localStorage.getItem('gymPair')
  restartPeer()
-})
-window.addEventListener('hashchange',()=>{
- const code=location.hash.match(/^#pair=([a-f0-9]{32}|[A-HJ-NP-Z2-9]{12})$/)?.[1]
- if(!code)return
- incomingPair=code
- history.replaceState(null,'',location.pathname)
- showPresence()
- if(i!==null&&!document.querySelector('#pairBox').open)document.querySelector('#pairBox').showModal()
 })
 function transmit(){
  if(channel?.open)channel.send({present:!document.hidden,checkin:here()})
@@ -183,12 +176,12 @@ function pulse(){
  }
  if(peer.disconnected){try{peer.reconnect()}catch{}return}
  if(channel&&Date.now()-(lastSignal||started)>20000){channel.close();channel=null;lastSignal=0;issue=issue.startsWith('Partner found')?'Partner found • Network timed out. Try mobile data.':'Connection timed out. Check both codes or try mobile data.'}
- if(peer.open&&i===0&&!channel)attach(peer.connect(other,{reliable:true}))
+ if(peer.open&&i===0&&!channel)attach(peer.connect(other,{reliable:true,serialization:'json'}))
  transmit()
 }
 function startPresence(){
  locateGym()
- if(incomingPair&&incomingPair!==pair)document.querySelector('#pairBox').showModal()
+
  pulse()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)transmit();else pulse()})
