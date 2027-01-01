@@ -1,5 +1,7 @@
+<!doctype html>
+<link rel="preload" as="image" href="/heroes.png">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#081832">
-<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Heroes • The Awesome Squad</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Heroes • The Awesome Squad</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#163967,#060c1d 70%);min-height:100vh;color:white;font:16px system-ui;display:grid;place-items:center}main{width:min(100%,1020px);display:grid;grid-template-columns:1fr 1.15fr;background:#091629;border:1px solid #255076;box-shadow:0 24px 90px #0009}
 header{background:#050e1d;text-align:center;padding-bottom:16px}.art,.boss,.battle,.tile{background-image:url(team.png);background-size:300%;aspect-ratio:512/630;background-repeat:no-repeat}.boss{background-position:100% 19%;aspect-ratio:3.7;box-shadow:inset 0 -40px 40px #050e1d}.battle{background-position:100% 22%;aspect-ratio:1}
@@ -23,22 +25,24 @@ const lists=['Treadmill walk|Treadmill run|Incline walk','Stair climber','Seated
 function esc(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function time(ms){let n=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function remaining(a){return a.seconds*1000-a.elapsed-(a.start?Date.now()+offset-a.start:0)}
-function tick(){if($('#clock')&&s.active[i])$('#clock').textContent=time(remaining(s.active[i]))}
+function tick(){if($('#joining')&&s?.active[1-i])$('#joining').textContent=time(remaining(s.active[1-i]));if($('#clock')&&s.active[i])$('#clock').textContent=time(remaining(s.active[i]))}
 function go(p,g){page=p;group=g;render();scrollTo(0,0)}
-function pick(j){if(!busy){i=j;localStorage[key]=j;go('Workout')}}
+function pick(j){if(busy)return setTimeout(()=>pick(j),120);i=j;localStorage[key]=j;go('Workout')}
 async function sync(op='read',extra={}){
  if(busy){if(op!='read')setTimeout(()=>sync(op,extra),150);return}
  busy=true
  try{
  const old=s?.active[i]
+ const previousPage=page
  const r=await fetch('/api',{method:'POST',body:JSON.stringify({key,i,op,id:old?.id,...extra}),signal:AbortSignal.timeout(5000)})
- if(!r.ok){toast("Request failed. Check your input.");return}
+ if(!r.ok){$('#error').textContent='Could not sync. Check your connection or sign in again.';toast("Request failed. Check your input.");return}
  s=await r.json();offset=s.now-Date.now()
  $('#error').textContent=''
  if(old&&!s.active[i]){result=s.log.find(l=>l.id===old.id);page=result?'reward':'Workout'}
- if(s.active[i])page='timer'
+ if(s.active[i]){page='timer';rest=0;$('#rest')?.remove()}
  const stamp=JSON.stringify([s.active,s.log.length,s.heroes,s.message,s.hq,day(s.now)])
- if((op!="read"&&op!="five")||(stamp!==last&&!["setup","Body"].includes(page)))render()
+ if(previousPage!==page||(op!="read"&&op!="five")||(stamp!==last&&!["setup","Body"].includes(page)))render()
+ if(previousPage!==page)scrollTo(0,0)
  last=stamp
  }catch(e){$('#error').textContent='Connection lost. Reconnecting… Check your timer before retrying.';console.error(e)}
  finally{busy=false}
@@ -61,6 +65,8 @@ function cue(msg){
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
 function boot(){
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+ window.addEventListener('online',()=>sync())
  document.addEventListener('click',()=>{if(window.AudioContext){audio??=new AudioContext();audio.resume()}})
  navigator.serviceWorker?.register('/sw.js').catch(()=>{})
  sync();setInterval(()=>sync(),1800)
@@ -95,7 +101,7 @@ function repeatStation(index){
 }
 function saved(op,index){sync(op,{ref:recents[index].id})}
 function runPlan(){plan=s.heroes[i].routines.map(id=>recents.find(l=>l.id===id)).filter(Boolean);advance()}
-function advance(){let l=plan.shift();if(l)sync('start',{name:l.name,notes:l.notes,seconds:l.seconds});else go('Workout')}
+function advance(){rest=0;$('#rest')?.remove();let l=plan.shift();if(l)sync('start',{name:l.name,notes:l.notes,seconds:l.seconds});else go('Workout')}
 function bars(label,v,m){return `<article>${v>=m?'🏆 ':''}${label} · ${v} / ${m}<progress value="${v}" max="${m}"></progress></article>`}
 function render(){
  localStorage[key]=i
@@ -114,11 +120,13 @@ function render(){
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
  let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
  if(a)html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div><b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="invite()">Invite partner</button><button class="plain" onclick="if(confirm('Discard this station?'))sync('cancel')">Discard</button></div>`
- else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · ${time(partner.seconds*1000)}</button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
+ else if(page==='Workout')html+=(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
  else if(page==='setup')html+=`<button onclick="go('Workout')">‹ Back</button><h2>${names[i]} · ${groups[group]}</h2><form onsubmit="start(event)"><label>Exercise<select name="exercise" onchange="showExercise(this.form)">${library[group].map(n=>'<option>'+n+'</option>').join('')}<option value="">Custom exercise</option></select></label><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b><div class="row"><label>Minutes<input name="minutes" type="number" min="0" max="120" value="10" required></label><label>Seconds<input name="seconds" type="number" min="0" max="59" value="0" required></label></div><small>Minimum 5 seconds</small><div class="row">${[2,5,10,20].map(n=>`<button type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button></form>`
  else if(page==='reward'){
  const hit=result
  html+=`<div class="center">${hit.team&&stage%4===0?'<div class="battle"></div>':boss}<h2>${hit.team?'DOUBLE IMPACT!':'Station complete!'}</h2>${esc(hit.name)} · ${time(hit.elapsed)}<h2>★ +${hit.xp} XP · ${hit.damage} damage</h2><b>+20 gold · Combo ×${hit.combo||1} ${hit.weak?'· Critical hit':''}</b><p>${hit.bonus?'Mission bonus included · '+hit.bonus+' XP':''}</p>${btn(plan.length?'Next · '+esc(plan[0].name):'Next station','advance()','gold')}${btn('Rest 60s','beginRest(60)')} ${btn('Rest 90s','beginRest(90)')}<p>${btn('Repeat set','repeatStation(0)')} ${btn('End workout',"plan=[];go('Log')")}</p></div>`
+ html+=btn('Replay attack','attack(result,s.heroes[i].wear.includes(7))','plain')
+ if(Math.floor((xp-hit.xp)/200)<lv-1)html+='<article>Level up! '+names[i]+' • LV '+lv+(lv===5?' • Champion armor unlocked!':'')+'</article>'
  if(hit.id!==played){played=hit.id;attack(hit,wearing(7));cue(hit.team?'Double impact!':'Station complete')}
  }
  else if(page==='Quests'){
@@ -135,7 +143,8 @@ function render(){
  html+='<h2>Build your base</h2>'+['Training dojo','Trophy room','Recovery lounge','Battle simulator','Companion habitat'].map((n,k)=>`<article>${n} · LV ${s.hq[k]}<p>${s.hq[k]>=5?'Max level':coins>=100?btn('Upgrade · 100 gold',"sync('upgrade',{n:"+k+"})"):'Requires 100 gold'}</p></article>`).join('')
  }
  else if(page==='Shop')html+='<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
- else if(page==='More')html+='<h2>Training tools</h2>'+['Routines','Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Connect partner','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
+ else if(page==='Studio')html+=showcase()
+ else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2>'+['Routines','Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Connect partner','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
  else if(page==='Body')html=html+bodyPanel()
  else if(page==='Dashboard')html+=dashboard(log)
  else {
@@ -146,7 +155,7 @@ function render(){
  return `<article><small>${new Date(l.end).toLocaleString()}</small><strong>${esc(l.name)} · ${time(l.elapsed)}</strong><small>${esc(l.notes)}</small><b>${l.team?'Squad · ':''}+${l.xp} XP · ${l.damage} damage</b><p>${btn('Repeat','repeatStation('+j+')')} ${btn(has?'Remove from routine':'Save to routine',"saved('"+(has?'remove':'save')+"',"+j+")")}</p></article>`
  }).join('')||'Finish a station to record your first workout.'
  }
- if(page==='Workout')html+=btn('My routine',"go('Routines')",'plain')
+ if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')+btn('My routine',"go('Routines')",'plain')
  panel.innerHTML=html
  if(page==='setup')showExercise($('form'))
  if(page==='Body')loadPhotos()
@@ -172,10 +181,30 @@ async function loadPhotos(){const el=$('#photos'),req=(await localDB()).getAll()
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s.log)]));a.download='squad-log.json';a.click()}
 async function restore(input){try{const rows=JSON.parse(await input.files[0].text());if(s.log.length||!Array.isArray(rows)||!rows.length)throw Error();sync('restore',{rows})}catch{toast('Choose a log file with an empty squad')}}
 function scene(content,duration){
+ document.querySelector('.scene')?.remove()
  const layer=document.createElement('div');layer.className='scene';layer.innerHTML='<div>'+content+'<small>Tap to skip</small></div>';document.body.append(layer);layer.onclick=()=>layer.remove();setTimeout(()=>layer.remove(),duration)
 }
-function intro(){scene('<div class="art"><div class="spark"></div></div><h2>⚡ POWER UP ⚡</h2>',2300)}
-function attack(l,meteor){scene(monster(Math.floor((s.log.reduce((v,n)=>v+n.damage,0)-l.damage)/1000)%4)+'<i></i>'+(l.team?'<i class="dual"></i>':'')+'<h2>'+(l.ultimate?'ULTIMATE':meteor?'☄ METEOR STRIKE':l.team?'DOUBLE IMPACT':'POWER STRIKE')+' −'+l.damage+'</h2>',2100)}
+function heroFrame(j,armored,frame=0){
+ const row=j+(armored?2:0)
+ return `<div role="img" aria-label="${names[j]} ${armored?'in champion armor':'in training gear'}" class="fighter" style="--line:${['#39dfff','#ff694f','#ffc627','#ca8eff'][row]};background-position:${frame*100/3}% ${row*100/3}%"></div>`
+}
+function duo(armored=false){
+ return '<div class="duo">'+heroFrame(0,armored)+heroFrame(1,armored)+'</div>'
+}
+function intro(){
+ scene('<strong>GYM HEROES</strong>'+duo()+'<h2>THE AWESOME SQUAD</h2>',2850)
+}
+function attack(l,meteor,preview=false){
+ const stage=preview?stats(s,i,s.now).stage:Math.floor(s.log.filter(n=>n.end<l.end||n.end===l.end&&s.log.indexOf(n)>s.log.indexOf(l)).reduce((v,n)=>v+n.damage,0)/1000)
+ const actors=l.team?[0,1]:[l.i]
+ const squad=actors.map(j=>heroFrame(j,preview||stats(s,j,s.now).lv>=5)).join('')
+ const name=l.ultimate?'ULTIMATE':meteor?'METEOR STRIKE':l.team?'DOUBLE IMPACT':'POWER STRIKE'
+ scene(`<strong>${preview?'PREVIEW • ':''}${bosses[stage%4]}</strong><div class="target">${monster(stage%4)}</div><div class="duo">${squad}</div><h2>${name}</h2><b>${preview?'Level 5 armor preview':'−'+l.damage+' HP'}</b>`,3100)
+}
+function showcase(){
+ const {lv}=stats(s,i,s.now)
+ return `<h2>Hero studio</h2><div class="studio">${heroFrame(i,false,3)}${heroFrame(i,true,3)}</div><div class="row"><small>Training • LV 1</small><small>Champion • ${lv>=5?'Equipped':'Unlocks at LV 5'}</small></div><p>At level 5, your hero wears champion armor in battle. Later ranks change the glow on your squad portrait.</p>`+btn('Preview Double Impact','attack({team:true},false,true)','gold')+btn('Preview solo attack','attack({i},false,true)')+btn('Play intro','intro()')
+}
 if(!sessionStorage.intro&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.intro=1;intro()}
 </script>
 <div id="toast" hidden></div>
@@ -183,4 +212,19 @@ if(!sessionStorage.intro&&!matchMedia('(prefers-reduced-motion: reduce)').matche
 nav{gap:4px;margin-top:14px}nav button{font-size:14px}header{align-self:start;position:sticky;top:0}body{align-items:start;padding:3vh 0}section{overflow:hidden}main{align-items:start}section svg{max-width:100%;min-width:0;display:block}#illustration svg{width:48%;max-height:158px}.encounter svg{max-height:160px;margin:auto}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calendar span{text-align:center;padding:7px;background-color:#142742}.calendar .selected{background:#05708c}.art{position:relative;overflow:hidden}.spark{position:absolute;inset:0;box-shadow:inset 0 0 38px var(--glow,cyan);animation:pulse 2s infinite alternate}.art em{font-size:35px;position:relative;top:64%;filter:drop-shadow(0 0 6px cyan)}.item3{filter:hue-rotate(16deg) saturate(.7)}.item5{background-blend-mode:screen;background-color:#501722}
 #rest,#toast{position:fixed;bottom:12px;right:12px;background:#ffdc32;color:#101932;padding:12px;z-index:10}#toast{bottom:78px}.scene{position:fixed;inset:0;z-index:12;display:grid;place-items:center;background:radial-gradient(#0e628d,#030716 70%);text-align:center;cursor:pointer;overflow:hidden}.scene>div{width:min(90vw,60vh);animation:enter .4s ease-out}.scene h2{color:gold;font-size:clamp(24px,5vw,56px);text-shadow:2px 4px #c03219;animation:pulse .4s infinite alternate}.scene i{position:absolute;top:45%;left:0;width:54%;height:15px;box-shadow:0 0 20px 12px cyan;background:white;transform-origin:right;animation:hit .8s ease-in-out infinite;rotate:-28deg}.scene .dual{left:46%;transform-origin:left;rotate:28deg;box-shadow:0 0 20px 12px coral}
 @keyframes hit{from{transform:scaleX(0)}to{transform:scaleX(1.2)}}@keyframes pulse{from{opacity:.6}to{opacity:1}}@keyframes enter{from{opacity:0;transform:translateY(30px)}}@media(max-width:740px){body{padding:0}header{position:relative}.encounter svg{max-height:100px}nav button{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>
+.studio,.duo{display:flex;gap:6px;justify-content:center;margin:18px auto}
+.fighter{flex:1;max-width:55%;aspect-ratio:1;background-image:url(/heroes.png);background-size:400% 400%;border:2px solid var(--line);box-shadow:0 0 18px color-mix(in srgb,var(--line) 36%,transparent);border-radius:12px}
+.scene .fighter{animation:frames 3s steps(1,end) forwards}
+.scene .duo{width:min(92vw,65vh);position:relative;left:50%;transform:translateX(-50%)}
+.scene .target{animation:impact 3s both}
+.scene .target svg{max-height:27vh;max-width:100%}
+.scene h2{font-size:clamp(23px,4.5vh,44px);margin:7px 0;animation:title 3s both}
+.scene strong{font-size:clamp(18px,3vh,30px);text-transform:uppercase}
+@keyframes frames{0%{background-position-x:0%}25%{background-position-x:33.333%}44%{background-position-x:66.667%}74%,100%{background-position-x:100%}}
+@keyframes impact{0%,43%,62%,100%{transform:translate(0);filter:none}46%{transform:translate(7px,-5px);filter:brightness(1.9)}50%{transform:translate(-8px,5px)}54%{transform:translate(4px,-2px)}}
+@keyframes title{0%,40%{opacity:0}47%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.scene .fighter{background-position-x:100%!important}}
+@media(max-width:740px){.compact section{padding-top:env(safe-area-inset-top,10px)}#clock{width: min(220px,36vh);height:min(220px,36vh);font-size:min(57px,9vh);margin:15px auto}}
 </style>
