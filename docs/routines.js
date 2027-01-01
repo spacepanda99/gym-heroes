@@ -26,6 +26,7 @@ function nameRoutine(id){
 function editRoutine(id){editing=id;go('edit')}
 function deleteRoutine(id){
  if(!confirm('Delete this routine?'))return
+ localStorage.removeItem(routineMusicKey(id))
  s.heroes[i].lists=myLists().filter(r=>r.id!==id)
  saveLists()
 }
@@ -110,6 +111,8 @@ function startRoutine(id){
  if(!r?.items.length)return toast('Add an exercise first')
  setRun({name:r.name,items:r.items.map(x=>({...x})),pos:0,station:null})
  startNext()
+ const path=routineMusic(id)
+ if(path)playMusic(path,true)
 }
 function startNext(){
  gapEnd=0;rest=0;$('#rest')?.remove()
@@ -161,7 +164,7 @@ function routinesView(){
 function editView(){
  const r=routine()
  if(!r)return routinesView()
- return `${btn('‹ Routines',"go('Routines')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label><small><span id="routineTotal">${total(r.items)}</span> total</small>`+
+ return `${btn('‹ Routines',"go('Routines')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<small><span id="routineTotal">${total(r.items)}</span> total</small>`+
  r.items.map((x,k)=>`<article><div class="routineRow"><div class="routineArt">${equipment(x.name)}</div><strong>${k+1}. ${esc(x.name)}</strong></div>
  ${timeInputs('edit',x.seconds,k)}
  <div class="row"><button aria-label="Move up" onclick="moveItem(${k},-1)" ${k?'':'disabled'}>↑</button><button aria-label="Move down" onclick="moveItem(${k},1)" ${k<r.items.length-1?'':'disabled'}>↓</button><button onclick="removeItem(${k})">Remove</button></div></article>`).join('')+
@@ -170,7 +173,7 @@ function editView(){
 function addView(){
  const r=routine()
  if(!r)return routinesView()
- return `<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onfocus="this.select()" onchange="renameRoutine(this.value)"></label><div class="flowBar"><div id="flow">${flowChart(r.items)}</div><div class="flowFoot"><small><span id="flowTotal">${total(r.items)}</span> total</small>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}</div></div>
+ return `<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onfocus="this.select()" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<div class="flowBar"><div id="flow">${flowChart(r.items)}</div><div class="flowFoot"><small><span id="flowTotal">${total(r.items)}</span> total</small>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}</div></div>
  <input id="findGear" type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterRoutineGear(this.value)">`+
  library.map((list,g)=>`<div class="gearGroup"><h2>${groups[g]}</h2><div class="stationGrid">${list.map((name,k)=>`<div class="stationCard">${equipment(name)}<strong>${name}</strong><small>${muscleTargets(name).join(' · ')}</small>${timeInputs()}${g===0?'<button onclick="this.parentElement.querySelector(\'.addMin\').value=15;this.parentElement.querySelector(\'.addSec\').value=0">15 min</button>':''}<button class="gold"  onclick="addExercise(library[${g}][${k}],pickedSeconds(this.parentElement))">Add to routine</button></div>`).join('')}</div></div>`).join('')+
  `<form onsubmit="event.preventDefault();addExercise(this.custom.value,pickedSeconds(this));this.reset();putTime(this,defaultSeconds())"><input name="custom" maxlength="100" placeholder="Custom exercise">${timeInputs()}<button>Add to routine</button></form>`+
