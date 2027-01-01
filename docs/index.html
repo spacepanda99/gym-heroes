@@ -106,7 +106,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=b52f539c7e10ac0"></script><script src="./presence.js?v=b52f539c7e10ac0"></script><script src="./art.js?v=b52f539c7e10ac0"></script><script src="./equipment.js?v=b52f539c7e10ac0"></script><script src="./routines.js?v=b52f539c7e10ac0"></script><script src="./music.js?v=b52f539c7e10ac0"></script><script src="./seed.js?v=b52f539c7e10ac0"></script><script type="module">import * as game from "./game.js?v=b52f539c7e10ac0"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=ef381c6ed7e8811"></script><script src="./presence.js?v=ef381c6ed7e8811"></script><script src="./art.js?v=ef381c6ed7e8811"></script><script src="./equipment.js?v=ef381c6ed7e8811"></script><script src="./routines.js?v=ef381c6ed7e8811"></script><script src="./music.js?v=ef381c6ed7e8811"></script><script src="./seed.js?v=ef381c6ed7e8811"></script><script type="module">import * as game from "./game.js?v=ef381c6ed7e8811"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -142,6 +142,7 @@ async function sync(op='read',extra={}){
  s=await localGame({key,i,op,id:old?.id,...extra});offset=s.now-Date.now()
  $('#error').textContent=''
  if(old&&!s.active[i]){result=s.log.find(l=>l.id===old.id);page=result?'reward':'Workout'}
+ if(op==='cancel'&&!s.active[i])setRun(null)
  trackRun()
  if(s.active[i]){if(!old)page='timer';rest=0;$('#rest')?.remove()}
  const stamp=JSON.stringify([s.active,s.log.length,s.heroes,s.message,s.hq,day(s.now)])
@@ -171,7 +172,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='b52f539c7e10ac0'
+const installedRelease='ef381c6ed7e8811'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -310,13 +311,14 @@ function render(){
  $('.art').className='art '+p.wear.map(n=>'item'+n).join(' ')
  $('.art').innerHTML='<div class="spark"></div>'+[2,4,6].filter(wearing).map(n=>'<em>'+['⚔️','🦊','💪'][[2,4,6].indexOf(n)]+'</em>').join('')
  $('.art').style.setProperty('--glow',wearing(1)?'#ff6740':wearing(0)?'cyan':['transparent','#7fe','#39f','#d9f','#fa3','#f57','#fff','gold'][rank])
- $('main').className=['setup','timer','reward','add'].includes(page)?'compact':''
+ $('main').className=['ready','setup','timer','reward','add'].includes(page)?'compact':''
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
- let html=['setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
+ let html=['ready','setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
  if(a&&page!=='timer')html+=`<article><strong>${esc(a.name)}</strong><button class="gold" onclick="go('timer')">Return to timer · <span id="joiningTimer"></span></button></article>`
- if(a&&page==='Workout')html+=boss
- else if(a&&page==='timer')html+=`<div class="center">${boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button onclick="sync('finish')">Finish</button></div>${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button><button class="plain" onclick="if(confirm('Discard this station?')){setRun(null);sync('cancel')}">Discard</button></div>`
+ if(page==='ready'&&!a)html+=readyView()
+ else if(a&&page==='Workout')html+=boss
+ else if(a&&page==='timer')html+=`<div class="center timerArena">${run?`<div class="battleStrip"><span>${esc(run.name)}</span><b>${run.pos+1} / ${run.items.length}</b></div><progress value="${run.pos+1}" max="${run.items.length}"></progress>`:boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button class="gold" onclick="sync('finish')">Finish</button></div><button class="cancelRun" onclick="cancelWorkout()">${run?'Cancel routine':'Cancel exercise'}</button>${run?boss:''}${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button></div>`
  else if(page==='Workout')html+=resumeCard()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['1.3% 65%','19.8% 65%','1.3% 83%','19.8% 83%'].map((pos,j)=>`<button class="tile" style="background-position:${pos}" onclick="go('setup',${j})"><span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
  else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b>${timeInputs('station')}<small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
@@ -571,4 +573,26 @@ button{overflow-wrap:anywhere}
 .sessionLog summary{cursor:pointer;min-height:44px;font-weight:800;overflow-wrap:anywhere}
 .sessionLog summary b{float:right;margin-left:8px;color:#ffd04a}
 .sessionLog summary small{display:block;clear:both;padding-top:6px;font-weight:500}
+
+.heroBanner{isolation:isolate;position:relative;overflow:hidden;border-radius:16px 16px 0 0;background:#091936;padding:24px 35% 22px 16px;min-height:144px;border:1px solid #217db5;overflow-wrap:anywhere}
+.heroBanner:before,.heroBanner:after{content:'';position:absolute;inset:0;z-index:-1}
+.heroBanner:before{left:auto;height:100%;aspect-ratio:1;background:url(heroes.png) 0 var(--heroRow)/400% 400%}
+.heroBanner:after{background:linear-gradient(105deg,#081834 28%,#081834f2 45%,transparent 75%)}
+.heroBanner h2{font-size:clamp(24px,7vw,36px);line-height:1.05;margin:12px 0;color:white}
+.heroBanner b,.deck strong{color:#ffdb4a}
+.eyebrow,.battleStrip{font:bold 12px system-ui;letter-spacing:1.5px;color:#60efff}
+.loadout{text-align:center;padding:16px;background:radial-gradient(ellipse at bottom,#113a61,#07132a);border:1px solid #217db5;border-top:0;border-radius:0 0 16px 16px}
+.loadout .routineRow{justify-content:center;margin:6px auto}
+.loadout strong{font-size:20px}
+.readyTime{font:italic 950 clamp(48px,14vw,72px)/1 system-ui;text-shadow:0 0 24px #03cfff85;letter-spacing:-2px}
+.beginRun,.cancelRun{width:100%;margin-top:10px}
+.beginRun{background:linear-gradient(#fff087,#ffbe09);color:#131938;border:2px solid #fff599;box-shadow:0 4px #bf6600;font-size:24px;padding:15px;text-transform:uppercase}
+@media(prefers-reduced-motion:no-preference){.beginRun{animation:readyGlow 1.6s ease-in-out infinite alternate}}
+@keyframes readyGlow{to{box-shadow:0 4px #bf6600,0 0 22px #ffd42cb0;filter:brightness(1.15)}}
+.cancelRun{color:#ffb4b0;background:#20192d;border-color:#874053;min-height:44px}
+.deck,.battleStrip{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #203861}
+.deck span,.battleStrip span{flex:1;text-align:left;overflow-wrap:anywhere}
+.deck b{color:#56e5ff}
+.timerArena #clock{background:radial-gradient(#183a66,#050f23);border-color:#5eedff;box-shadow:inset 0 0 22px #00cfff66,0 0 24px #00cfff55;font-size:clamp(36px,11vw,50px)}
+.timerArena .row button{min-height:50px;font-size:19px}
 </style>

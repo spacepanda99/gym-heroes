@@ -106,7 +106,35 @@ function setLength(k){
  $('#routineTotal').textContent=total(routine().items)
  saveLists(false)
 }
+let readyId=null
+function readyView(){
+ const r=myLists().find(r=>r.id===readyId)
+ if(!r?.items.length)return btn('Back to routines',"go('Routines')")
+ const first=r.items[0],path=routineMusic(r.id),list=playlists(),k=list.findIndex(p=>p.path===path)
+ return `<div class="launch">
+ <div class="heroBanner" style="--heroRow:${i?100/3:0}%">
+ <div class="eyebrow">AWESOME SQUAD</div><h2>${esc(r.name)}</h2>
+ <b>${r.items.length} ${r.items.length===1?'exercise':'exercises'} · ${total(r.items)}</b></div>
+ <div class="loadout"><div class="eyebrow">PAUSED · FIRST UP</div>
+ <div class="routineRow"><div class="routineArt">${equipment(first.name)}</div><strong>${esc(first.name)}</strong></div>
+ <div class="readyTime">${duration(first.seconds)}</div>
+ ${first.notes?'<small>'+esc(first.notes)+'</small>':''}
+ ${k>=0?'<small>♫ '+esc(playlistTitle(list[k],k))+'</small>':''}
+ </div>
+ <button class="beginRun" onclick="beginRoutine()">Begin routine</button>
+ <button class="cancelRun" onclick="go('Routines')">Cancel routine</button>
+ ${r.items.length>1?'<h3>On deck</h3>'+r.items.slice(1).map((x,j)=>`<div class="deck"><b>${j+2}</b><span>${esc(x.name)}</span><strong>${duration(x.seconds)}</strong></div>`).join(''):''}</div>`
+}
 function startRoutine(id){
+ if(s.active[i])return go('timer')
+ if(!myLists().find(r=>r.id===id)?.items.length)return toast('Add an exercise first')
+ readyId=id
+ go('ready')
+}
+function beginRoutine(){
+ const id=readyId
+ if(!id||page!=='ready')return
+ readyId=null
  if(s.active[i])return go('timer')
  const r=myLists().find(r=>r.id===id)
  if(!r?.items.length)return toast('Add an exercise first')
@@ -119,6 +147,13 @@ function startNext(){
  gapEnd=0;rest=0;$('#rest')?.remove()
  const item=run?.items[run.pos]
  if(item)sync('start',{sessionId:run.sessionId,routineName:run.name,name:item.name,notes:item.notes||'',seconds:item.seconds})
+}
+function cancelWorkout(){
+ const active=s.active[i]
+ const message=run?'Cancel this routine? Completed exercises and XP stay in your log. Your saved routine stays available.':'Cancel this exercise without logging it?'
+ if(!confirm(message))return
+ if(active)sync('cancel',{id:active.id})
+ else endRoutine()
 }
 function endRoutine(){setRun(null);page='Workout';render()}
 // Called after every sync: follows the station in progress and moves on once it is logged.
@@ -142,7 +177,7 @@ function afterStation(){
  const next=run?.items[run.pos]
  if(!next)return '<h2>Routine complete!</h2>'+btn('Done',"endRoutine()",'gold')
  return `<article><small>Next up</small><div class="routineArt big">${equipment(next.name)}</div><strong>${esc(next.name)} · ${duration(next.seconds)}</strong>
- <h2>${gapEnd?'Starts in <span id="gap">'+GAP+'</span>s':''}</h2>${btn('Start now','startNext()','gold')} ${btn('End routine','endRoutine()','plain')}</article>`
+ <h2>${gapEnd?'Starts in <span id="gap">'+GAP+'</span>s':''}</h2>${btn('Start now','startNext()','gold')} ${btn('Cancel routine','cancelWorkout()','plain')}</article>`
 }
 function routineTick(){
  const a=s?.active[i]
@@ -157,7 +192,7 @@ function resumeCard(){
  if(s.active[i]||!run)return ''
  const next=run.items[run.pos]
  if(!next)return ''
- return `<article><small>${esc(run.name)} in progress</small><strong>Next: ${esc(next.name)} · ${duration(next.seconds)}</strong>${btn('Continue routine','startNext()','gold')} ${btn('End routine','endRoutine()','plain')}</article>`
+ return `<article><small>${esc(run.name)} in progress</small><strong>Next: ${esc(next.name)} · ${duration(next.seconds)}</strong>${btn('Continue routine','startNext()','gold')} ${btn('Cancel routine','cancelWorkout()','plain')}</article>`
 }
 function routinesView(){
  return '<h2>Routines</h2>'+resumeCard()+btn('+ Create routine','createRoutine()','gold')+(myLists().map(r=>`<article><button class="editName" onclick="nameRoutine('${r.id}')">${esc(r.name)} ✎</button><small>${r.items.length} exercises · ${total(r.items)}</small><small>${r.items.map(x=>esc(x.name)).join(' → ')}</small><p>${btn('▶ Start',"startRoutine('"+r.id+"')",'gold')} ${btn('Edit',"editRoutine('"+r.id+"')")} ${btn('Delete',"deleteRoutine('"+r.id+"')",'plain')}</p></article>`).join('')||'<p>No routines yet.</p>')
