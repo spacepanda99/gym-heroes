@@ -51,20 +51,34 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .heroTotals div:nth-child(2) b{color:#ffdc60}.heroTotals div:last-child b{color:white}
 .heroAvg{padding:8px 12px;font-size:13px;color:#dbedff;flex-wrap:wrap}.heroAvg b{color:white}
 </style>
-<style>#homeLists{text-align:left;padding-inline:12px}.homeRoutines{border:1px solid #42e6ff;border-radius:12px;background:#0d2440;padding:10px;margin:14px 0}.homeRoutines h2{margin:0 0 8px}.homeRoutine{display:flex;gap:8px;margin-bottom:8px}.homeRoutine .openRoutine{flex:1;text-align:left;overflow-wrap:anywhere}.homeRoutine .openRoutine small{margin:2px 0 0;font-style:normal}.homeRoutine .gold{flex:0 0 96px}.moreRoutines{display:block;width:100%;margin-bottom:8px}</style>
+<style>
+main>#music{grid-column:1/-1;margin:8px 12px;min-width:0;background:#0b1930}
+.homeRoutine{flex-wrap:wrap}
+.homeRoutine .openRoutine{min-width:55%}
+.homeRoutine .planActions{display:flex;gap:8px;width:100%;margin-bottom:4px}
+.planActions button{flex:1;min-height:40px;padding:6px;font-size:15px}
+.planActions button:last-child{color:#ffb1b6;background:#241f34;border-color:#88465d}
+.visitBox .visit{border-top:1px solid #315475;padding:10px 2px}
+.visit>summary{cursor:pointer;font-weight:800}
+.visit>summary b{float:right;color:#63eeff}
+.visit>summary small{font-weight:500;margin:4px 0 0 18px}
+.visitBox .visit[open]>summary{margin-bottom:10px}
+.workoutLabel{color:#6ceafa;text-transform:uppercase;font-size:13px;font-weight:900;letter-spacing:2px}
+.workoutLabel+h2{margin-top:3px}
+#homeLists{text-align:left;padding-inline:12px}.homeRoutines{border:1px solid #42e6ff;border-radius:12px;background:#0d2440;padding:10px;margin:14px 0}.homeRoutines h2{margin:0 0 8px}.homeRoutine{display:flex;gap:8px;margin-bottom:8px}.homeRoutine .openRoutine{flex:1;text-align:left;overflow-wrap:anywhere}.homeRoutine .openRoutine small{margin:2px 0 0;font-style:normal}.homeRoutine .gold{flex:0 0 96px}.moreRoutines{display:block;width:100%;margin-bottom:8px}</style>
 <style>#flow li button{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;box-shadow:none;font:inherit;font-style:normal;color:inherit}#flow li button b{color:#56ecff}.stepBox{width:min(92vw,360px);background:#0d2440;color:white;border:1px solid cyan;border-radius:16px;text-align:center}.stepBox::backdrop{background:#050e1dcc}.stepBox>button{display:block;width:100%;margin-top:10px}</style>
 <main><div id="quickBar">
 <button id="goHome" onclick="go('Workout')" aria-label="Home"><svg width="19" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 11L12 2L22 11M5 9V21H10V14H14V21H19V9"/></svg><small>Home</small></button>
 <div id="players"></div>
 <button id="pairHome" onclick="pairHomeAction()">Pair phones</button>
 <button id="gpsHome" onclick="openGps()">📍 GPS<small id="gpsSummary">Off</small></button>
-</div><header><div class="art" role="img" aria-label="Gym Heroes — Mike and Vickie fist bump"></div><div id="homeLists"></div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button><small>Planet Fitness • Coos Bay, OR</small></header>
-<section><details id="music"><summary>🎵 All playlists</summary>
+</div><details id="music"><summary>🎵 All playlists</summary>
 <div id="playlists"></div><a class="spotifyLibrary" href="https://open.spotify.com/collection/playlists" target="_blank" rel="noopener">Open my Spotify library ↗</a>
 <div id="spotify" hidden></div>
 <a id="openSpotify" target="_blank" rel="noopener" hidden>Open in Spotify for full songs ↗</a>
 <details id="addMusic"><summary>+ Add playlist</summary><form onsubmit="event.preventDefault();addPlaylist(this)"><input name="link" aria-label="Spotify playlist link" placeholder="Paste a Spotify playlist link" autocomplete="off"><input name="playlist" aria-label="Playlist name" placeholder="Name it (optional)" maxlength="40" autocomplete="off"><button>Add playlist</button></form>
-<div role="alert" id="musicError"></div></details></details><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
+<div role="alert" id="musicError"></div></details></details><header><div class="art" role="img" aria-label="Gym Heroes — Mike and Vickie fist bump"></div><div id="homeLists"></div><button id="install" class="plain" onclick="installHeroes()">↓ Install Gym Heroes</button></header>
+<section><div id="error"></div><div id="panel">Connecting to the squad…</div></section></main>
 <dialog><h2>Invite your partner</h2>Send this private link to your partner. Anyone with it can view and control both profiles.<input readonly id="link"><button class="gold" onclick="copyLink(this)">Copy link</button><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog id="heroPick" aria-labelledby="pickTitle" oncancel="event.preventDefault()">
  <strong>⚡ THE AWESOME SQUAD</strong>
@@ -207,7 +221,7 @@ const installedRelease='__GYM_RELEASE__'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
-   ['Workout','Log','Quests','Dashboard','HQ','More','Shop','Studio','Routines'].includes(screen)
+   ['Workout','Log','Dashboard','More','Shop'].includes(screen)
 }
 function applyRelease(){
  if(refreshing||!s||document.hidden||document.querySelector('dialog[open], .scene, #music[open]')||!navigator.onLine)return
@@ -334,15 +348,15 @@ function render(){
  $('.art').innerHTML='<div class="spark"></div>'+[2,4,6].filter(wearing).map(n=>'<em>'+['⚔️','🦊','💪'][[2,4,6].indexOf(n)]+'</em>').join('')
  $('.art').style.setProperty('--glow',wearing(1)?'#ff6740':wearing(0)?'cyan':['transparent','#7fe','#39f','#d9f','#fa3','#f57','#fff','gold'][rank])
  $('main').className=['Cats','ready','setup','timer','reward','add'].includes(page)?'compact':''
- $('#homeLists').innerHTML=page==='Workout'?heroStats(log,lv,xp)+homeRoutines():''
+ $('#homeLists').innerHTML=page==='Workout'?heroStats(log,lv,xp)+homeRoutines()+homeLog(log):''
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
- let html=['ready','setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
+ let html=''
  if(a&&page!=='timer')html+=`<article><strong>${esc(a.name)}</strong><button class="gold" onclick="go('timer')">Return to timer · <span id="joiningTimer"></span></button></article>`
  if(page==='ready'&&!a)html+=readyView()
- else if(a&&page==='Workout')html+=boss
+ else if(a&&page==='Workout')html+=resumeCard()
  else if(a&&page==='timer')html+=`<div class="center timerArena">${run?`<div class="battleStrip"><span>${esc(run.name)}</span><b>${run.pos+1} / ${run.items.length}</b></div><progress value="${run.pos+1}" max="${run.items.length}"></progress>`:boss}<h2>${names[i]} · ${esc(a.name)}</h2><small>${esc(a.notes)}</small><div id="clock"></div>${nextUp()}<b>${a.team?'SQUAD BONUS · +50% XP · 2× DAMAGE':'Solo training'}</b><p>${a.start?'':'Paused'} ${partner?names[1-i]+' · '+esc(partner.name)+(partner.start?'':' (paused)'):''}</p><div class="row"><button onclick="sync('${a.start?'pause':'resume'}')">${a.start?'Pause':'Resume'}</button><button class="gold" onclick="sync('finish')">Finish</button></div><button class="cancelRun" onclick="cancelWorkout()">${run?'Cancel routine':'Cancel exercise'}</button>${run?boss:''}${a.ultimate?'<h2>Ultimate armed!</h2>':energy===100?btn('Arm ultimate +250',"sync('ultimate')",'gold'):bars('Energy',energy,100)}<button onclick="sync('five');toast('High five sent')">✋ High five</button><button class="plain" onclick="pairHomeAction()">Pair phones</button></div>`
- else if(page==='Workout')html+=resumeCard()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+boss+'<h2>Choose equipment</h2><div class="grid">'+['Treadmill walk','Stair climber','Lat pulldown','Barbell curl'].map((exercise,j)=>`<button class="tile" onclick="go('setup',${j})">${equipment(exercise)}<span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
+ else if(page==='Workout')html+=resumeCard()+(partner?.start?`<article>${names[1-i]} is training · ${esc(partner.name)}<button class="gold" onclick="join()">Join battle · <span id="joining">${time(remaining(partner))}</span></button></article>`:'')+'<div class="workoutLabel">Workout</div><h2>Choose equipment</h2><div class="grid">'+['Treadmill walk','Stair climber','Lat pulldown','Barbell curl'].map((exercise,j)=>`<button class="tile" onclick="go('setup',${j})">${equipment(exercise)}<span>${groups[j]}</span></button>`).join('')+'</div><button class="plain" onclick="go(\'setup\',4)">+ More cardio & custom exercise</button>'
  else if(page==='setup')html+=gallery()+`<div hidden id="settings"><button onclick="backToGallery()">‹ ${groups[group]}</button><h2 id="stationTitle"></h2><form id="stationForm" onsubmit="start(event)"><input type="hidden" name="exercise"><input hidden name="custom" maxlength="100" placeholder="Exercise name"><div id="illustration"></div><b id="previous"></b>${timeInputs('station')}<small>Minimum 5 seconds</small><div class="row">${(group===0?[5,10,15,20,30]:[5,10,20,30]).map(n=>`<button style="padding-inline:2px" type="button" onclick="this.form.minutes.value=${n};this.form.seconds.value=0">${n}m</button>`).join('')}</div><p>Optional stats</p><div class="row">${(group===2||group===3?['lb','sets','reps']:['mi']).map(n=>`<label>${n}<input type="number" name="${n}" min="0" max="9999" step="any"></label>`).join('')}</div><button class="gold">Start workout</button><button type="button" class="plain" onclick="previewStation()">▶ Preview intro</button></form></div>`
  else if(page==='reward'){
  const hit=result
@@ -362,34 +376,18 @@ function render(){
   }
  }
  }
- else if(page==='Quests'){
- html+=boss+bars('Level '+lv,xp%200,200)+'<h2>Daily missions</h2><small>Reset at midnight in Coos Bay • Rest days never reduce XP</small>'+missions.map(([n,v,m,r])=>bars(n+' · +'+r+' XP',v,m)).join('')+(p.claims.includes(day(s.now))?'Chest opened · +150 gold':missions.every(m=>m[1]>=m[2])?btn('Open chest · +150 gold',"sync('claim');cue('Treasure unlocked')",'gold'):'🔒 Complete all missions to unlock the chest')
- html+='<h2>Campaign map</h2>'+bosses.map((n,k)=>`<article>${monster(k)}${k===stage%4?'⚡ ':k<stage%4?'✓ ':'🔒 '}${['Forge','Sky temple','Ice fields','Sun citadel'][k]} · ${n}</article>`).join('')
- html+='<h2>Transformations</h2>'+tiers.map((n,k)=>`<small>${n<=lv?'★':'🔒'} Level ${n} · ${ranks[k]}</small>`).join('')
- }
  else if(page==='Cats')html+=catView(p,lv,coins,xp)
- else if(page==='HQ'){
- html+=catBanner(p,lv)
- const total=s.hq.reduce((v,n)=>v+n,0)
- html+='<h2>Awesome Squad HQ</h2>'+baseArt(Math.min(6,Math.ceil(total/4)))+bars('Squad level '+(1+Math.floor(s.log.length/10)),s.log.length%10,10)+btn('Shop & inventory',"go('Shop')",'gold')
- html+=btn('✋ High five',"sync('five');toast('High five sent')")+btn('Challenge partner',"sync('challenge');toast('3 stations today • Challenge sent')")
- html+=bars('Mike today',s.log.filter(l=>!l.i&&day(l.end)===day(s.now)).length,3)+bars('Vickie today',s.log.filter(l=>l.i&&day(l.end)===day(s.now)).length,3)
- html+='<h2>Trophy room</h2>'+bars('Station master',s.log.length,10)+bars('Double Impact',s.log.filter(l=>l.team).length,10)+bars('Boss slayer',stage,1)
- html+='<h2>Build your base</h2>'+['Training dojo','Trophy room','Recovery lounge','Battle simulator','Companion habitat'].map((n,k)=>`<article>${n} · LV ${s.hq[k]}<p>${s.hq[k]>=5?'Max level':coins>=100?btn('Upgrade · 100 gold',"sync('upgrade',{n:"+k+"})"):'Requires 100 gold'}</p></article>`).join('')
- }
  else if(page==='Shop')html+=catBanner(p,lv)+'<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
- else if(page==='Studio')html+=showcase()
- else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play squad intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Share squad link','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
+ else if(page==='More')html+=btn('Shop & inventory · '+coins+' gold',"go('Shop')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play squad intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Share squad link','invite()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
  else if(page==='Body')html=html+bodyPanel()
  else if(page==='Dashboard')html+=dashboard(log)
- else if(page==='Routines')html+=routinesView()
  else if(page==='edit')html+=editView()
  else if(page==='add')html+=addView()
  else {
  html+='<h2>'+names[i]+' · '+xp+' XP</h2>'+btn('Dashboard',"go('Dashboard')")
  html+=sessionLog(log)
  }
- if(page==='Workout')html+=btn('Hero studio',"go('Studio')",'plain')
+ if(page==='Workout')html+=btn('More',"go('More')",'plain')
  panel.innerHTML=html;showFlow();if($('#cuts'))$('#cuts').checked=localStorage.cutscenes!=='off';showPresence()
 
  if(page==='Body')loadPhotos()
@@ -397,6 +395,25 @@ function render(){
 }
 let played
 function beginRest(sec){rest=Date.now()+sec*1000;$('#rest')?.remove();document.body.insertAdjacentHTML('beforeend','<button id="rest" onclick="rest=0;this.remove()">Rest</button>')}
+let showAllVisits=false
+function homeLog(log){
+ const visits=new Map()
+ for(const row of log){
+  const date=day(row.end)
+  if(!visits.has(date))visits.set(date,[])
+  visits.get(date).push(row)
+ }
+ const dates=[...visits.keys()].sort().reverse()
+ const list=dates.slice(0,showAllVisits?dates.length:3).map(date=>{
+  const rows=visits.get(date)
+  const {elapsed,lifted}=trainingTotals(rows)
+  const xp=rows.reduce((sum,row)=>sum+row.xp,0)
+  const label=new Date(rows[0].end).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric'})
+  return `<details class="visit"><summary><b>+${xp} XP</b>${label}<small>${loggedTime(elapsed)} · ${lifted.toLocaleString('en-US')} lb lifted</small></summary>${sessionLog(rows)}</details>`
+ }).join('')
+ return `<div class="homeRoutines visitBox"><h2>Log</h2>${list||'<small>Finish your first exercise to log a visit.</small>'}
+ ${dates.length>3?`<button class="moreRoutines" aria-expanded="${showAllVisits}" onclick="showAllVisits=!showAllVisits;render()">${showAllVisits?'Show less':'Show all '+dates.length+' visits'}</button>`:''}</div>`
+}
 function sessionLog(log){
  const sessions=new Map()
  log.forEach((l,j)=>{
@@ -405,7 +422,7 @@ function sessionLog(log){
   const group=sessions.get(key)
   group.xp+=l.xp
   group.elapsed+=l.elapsed
-  group.entries.push({l,j})
+  group.entries.push({l,j:log===recents?j:recents.indexOf(l)})
  })
  return [...sessions.values()].map(group=>{
   const count=group.entries.length
@@ -430,19 +447,19 @@ function trainingTotals(log){
  }
  return {elapsed,lifted,visits:visits.size}
 }
-function heroStats(log,lv,xp){
- const {elapsed,lifted,visits}=trainingTotals(log)
- const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
- const clock=ms=>{
+function loggedTime(ms){
   const seconds=Math.round(ms/1000),mins=Math.floor(seconds/60)
   return mins>=60?Math.floor(mins/60)+'h '+mins%60+'m':mins?mins+'m '+seconds%60+'s':seconds+'s'
  }
+function heroStats(log,lv,xp){
+ const {elapsed,lifted,visits}=trainingTotals(log)
+ const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
  return `<div class="heroStats" role="group" aria-label="Lifetime training stats">
  <div class="heroTop"><div class="levelShield"><b><span>LEVEL</span>${lv}</b></div>
  <div><div class="heroName"><strong>${names[i]}</strong><b>${xp%200} / 200 XP</b></div>
  <div class="xpRail" role="progressbar" aria-label="Progress to level ${lv+1}" aria-valuenow="${xp%200}" aria-valuemax="200"><div style="width:${xp%200/2}%"></div></div></div></div>
- <div class="heroTotals"><div><span>Time logged</span><b>${clock(elapsed)}</b></div><div><span>Weight lifted</span><b>${fmt(lifted)} lb</b></div><div><span>Visits</span><b>${visits}</b></div></div>
- <div class="heroAvg"><span>Avg per visit</span><b>${visits?clock(elapsed/visits)+' · '+fmt(lifted/visits)+' lb':'—'}</b></div></div>`
+ <div class="heroTotals"><div><span>Time logged</span><b>${loggedTime(elapsed)}</b></div><div><span>Weight lifted</span><b>${fmt(lifted)} lb</b></div><div><span>Visits</span><b>${visits}</b></div></div>
+ <div class="heroAvg"><span>Avg per visit</span><b>${visits?loggedTime(elapsed/visits)+' · '+fmt(lifted/visits)+' lb':'—'}</b></div></div>`
 }
 function dashboard(log){
  const {elapsed,lifted,visits}=trainingTotals(log)
@@ -601,10 +618,6 @@ function catView(p,lv,coins,xp){
  ${rank===5?'★ Maximum rank':`<button class="gold" ${coins<cost?'disabled':''} onclick="sync('trainCat',{n:${rank}})">Upgrade to +${(rank+1)*5} · ${cost} gold</button>${coins<cost?'<small>Earn '+(cost-coins)+' more gold</small>':''}`}
  <small>Switch cats freely. Your upgrades carry over.</small></article>`
  return '<h2>Battle Cats</h2>'+top+'<div class="catGrid">'+cats.map(([name,element,,,color],n)=>`<button style="--a:${color}" class="${p.cat===n?'selected':''}" ${lv<catLevel||p.cat===n?'disabled':''} onclick="sync('chooseCat',{n:${n}})">${catArt(n)}<strong>${name}</strong><small>${element} · ${p.cat===n?'Active':lv<catLevel?'Locked':'Choose'}</small></button>`).join('')+'</div>'
-}
-function showcase(){
- const {lv}=stats(s,i,s.now)
- return `<h2>Hero studio</h2><div class="studio">${heroFrame(i,false,3)}${heroFrame(i,true,3)}</div><div class="row"><small>Training • LV 1</small><small>Champion • ${lv>=5?'Equipped':'Unlocks at LV 5'}</small></div><p>At level 5, your hero wears champion armor in battle. Later ranks change the glow on your squad portrait.</p>`+btn('Preview Double Impact','attack({team:true},false,true)','gold')+btn('Preview solo attack','attack({i},false,true)')+btn('Play squad intro','intro()')
 }
 if(i===null){
  $('#portraits').innerHTML=names.map((n,j)=>`<button aria-label="Play as ${n}" onclick="pick(${j})">${heroFrame(j,false)}${n}</button>`).join('')

@@ -136,7 +136,7 @@ function setLength(k){
 let readyId=null
 function readyView(){
  const r=myLists().find(r=>r.id===readyId)
- if(!r?.items.length)return btn('Back to routines',"go('Routines')")
+ if(!r?.items.length)return btn('Back to battle plans',"go('Workout')")
  const first=r.items[0],path=routineMusic(r.id),list=playlists(),k=list.findIndex(p=>p.path===path)
  return `<div class="launch">
  <div class="heroBanner" style="--heroRow:${i?100/3:0}%">
@@ -149,7 +149,7 @@ function readyView(){
  ${k>=0?'<small>♫ '+esc(playlistTitle(list[k],k))+'</small>':''}
  </div>
  <button class="beginRun" onclick="beginRoutine()">Begin routine</button>
- <button class="cancelRun" onclick="go('Routines')">Cancel routine</button>
+ <button class="cancelRun" onclick="go('Workout')">Cancel routine</button>
  ${r.items.length>1?'<h3>On deck</h3>'+r.items.slice(1).map((x,j)=>`<div class="deck"><b>${j+2}</b><span>${esc(x.name)}</span><strong>${duration(x.seconds)}</strong></div>`).join(''):''}</div>`
 }
 function startRoutine(id){
@@ -233,17 +233,14 @@ function toggleHomeRoutines(){allOnHome=!allOnHome;render()}
 function homeRoutines(){
  const sorted=[...myLists()].sort((a,b)=>timesUsed(b)-timesUsed(a))
  const more=sorted.length-3
- return '<div class="homeRoutines"><h2>Battle plans</h2>'+sorted.slice(0,allOnHome?sorted.length:3).map(r=>`<div class="homeRoutine"><button class="openRoutine" onclick="editRoutine('${r.id}')">${esc(r.name)}<small>${r.items.length} exercises · ${total(r.items)}</small></button><button class="gold" aria-label="Start ${attr(r.name)}" onclick="startRoutine('${r.id}')">▶ Start</button></div>`).join('')+
+ return '<div class="homeRoutines"><h2>Battle plans</h2>'+sorted.slice(0,allOnHome?sorted.length:3).map(r=>`<div class="homeRoutine"><button class="openRoutine" onclick="editRoutine('${r.id}')">${esc(r.name)}<small>${r.items.length} exercises · ${total(r.items)}</small></button><button class="gold" aria-label="Start ${attr(r.name)}" onclick="startRoutine('${r.id}')">▶ Start</button><div class="planActions"><button onclick="editRoutine('${r.id}')">Edit</button><button onclick="deleteRoutine('${r.id}')">Delete</button></div></div>`).join('')+
  (more>0?`<button class="moreRoutines" aria-expanded="${allOnHome}" onclick="toggleHomeRoutines()">${allOnHome?'▲ Show less':'▼ '+more+' more'}</button>`:'')+
  btn('+ Create routine','createRoutine()','plain')+'</div>'
 }
-function routinesView(){
- return '<h2>Routines</h2>'+resumeCard()+btn('+ Create routine','createRoutine()','gold')+(myLists().map(r=>`<article><button class="editName" onclick="nameRoutine('${r.id}')">${esc(r.name)} ✎</button><small>${r.items.length} exercises · ${total(r.items)}</small><small>${r.items.map(x=>esc(x.name)).join(' → ')}</small><p>${btn('▶ Start',"startRoutine('"+r.id+"')",'gold')} ${btn('Edit',"editRoutine('"+r.id+"')")} ${btn('Delete',"deleteRoutine('"+r.id+"')",'plain')}</p></article>`).join('')||'<p>No routines yet.</p>')
-}
 function editView(){
  const r=routine()
- if(!r)return routinesView()
- return `${btn('‹ Routines',"go('Routines')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<small><span id="routineTotal">${total(r.items)}</span> total</small>`+
+ if(!r)return homeRoutines()
+ return `${btn('‹ Battle plans',"go('Workout')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<small><span id="routineTotal">${total(r.items)}</span> total</small>`+
  r.items.map((x,k)=>`<article><div class="routineRow"><div class="routineArt">${equipment(x.name)}</div><strong>${k+1}. ${esc(x.name)}<small>${esc(x.notes||'')}</small></strong></div>
  ${timeInputs('edit',x.seconds,k)}
  <div class="row"><button aria-label="Move up" onclick="moveItem(${k},-1)" ${k?'':'disabled'}>↑</button><button aria-label="Move down" onclick="moveItem(${k},1)" ${k<r.items.length-1?'':'disabled'}>↓</button><button onclick="removeItem(${k})">Remove</button></div></article>`).join('')+
@@ -251,7 +248,7 @@ function editView(){
 }
 function addView(){
  const r=routine()
- if(!r)return routinesView()
+ if(!r)return homeRoutines()
  return `<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onfocus="this.select()" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<div class="flowBar"><div id="flow">${flowChart(r.items)}</div><div class="flowFoot"><small><span id="flowTotal">${total(r.items)}</span> total</small>${btn('Done · <span id="addCount">'+r.items.length+'</span> added',"go('edit')",'gold')}</div></div>
  <div class="row"><button type="button" onclick="showRoutineGear('')">All exercises</button><button type="button" onclick="showRoutineGear('Free weights')">Free weights</button></div>
  <input id="findGear"  type="search" aria-label="Find equipment or muscle" placeholder="Search by name or muscle" oninput="filterRoutineGear(this.value)">`+
