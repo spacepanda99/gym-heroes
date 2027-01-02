@@ -233,7 +233,7 @@ function toggleHomeRoutines(){allOnHome=!allOnHome;render()}
 function homeRoutines(){
  const sorted=[...myLists()].sort((a,b)=>timesUsed(b)-timesUsed(a))
  const more=sorted.length-3
- return '<div class="homeRoutines"><h2>My routines</h2>'+sorted.slice(0,allOnHome?sorted.length:3).map(r=>`<div class="homeRoutine"><button class="openRoutine" onclick="editRoutine('${r.id}')">${esc(r.name)}<small>${r.items.length} exercises · ${total(r.items)}</small></button><button class="gold" aria-label="Start ${attr(r.name)}" onclick="startRoutine('${r.id}')">▶ Start</button></div>`).join('')+
+ return '<div class="homeRoutines"><h2>Battle plans</h2>'+sorted.slice(0,allOnHome?sorted.length:3).map(r=>`<div class="homeRoutine"><button class="openRoutine" onclick="editRoutine('${r.id}')">${esc(r.name)}<small>${r.items.length} exercises · ${total(r.items)}</small></button><button class="gold" aria-label="Start ${attr(r.name)}" onclick="startRoutine('${r.id}')">▶ Start</button></div>`).join('')+
  (more>0?`<button class="moreRoutines" aria-expanded="${allOnHome}" onclick="toggleHomeRoutines()">${allOnHome?'▲ Show less':'▼ '+more+' more'}</button>`:'')+
  btn('+ Create routine','createRoutine()','plain')+'</div>'
 }
