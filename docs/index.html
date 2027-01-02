@@ -107,7 +107,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=500a93000ec2301"></script><script src="./presence.js?v=500a93000ec2301"></script><script src="./art.js?v=500a93000ec2301"></script><script src="./equipment.js?v=500a93000ec2301"></script><script src="./routines.js?v=500a93000ec2301"></script><script src="./music.js?v=500a93000ec2301"></script><script src="./seed.js?v=500a93000ec2301"></script><script type="module">import * as game from "./game.js?v=500a93000ec2301"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=ba4720964df6c3e"></script><script src="./presence.js?v=ba4720964df6c3e"></script><script src="./art.js?v=ba4720964df6c3e"></script><script src="./equipment.js?v=ba4720964df6c3e"></script><script src="./routines.js?v=ba4720964df6c3e"></script><script src="./music.js?v=ba4720964df6c3e"></script><script src="./seed.js?v=ba4720964df6c3e"></script><script type="module">import * as game from "./game.js?v=ba4720964df6c3e"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -179,7 +179,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='500a93000ec2301'
+const installedRelease='ba4720964df6c3e'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -347,7 +347,16 @@ function render(){
  if(Math.floor((xp-hit.xp)/200)<lv-1)html+='<article>Level up! '+names[i]+' • LV '+lv+(lv===5?' • Champion armor unlocked!':'')+'</article>'
  if(hit.catDamage)html+='<article>'+cats[hit.cat][0]+' added '+hit.catDamage+' damage</article>'
  if(lv>=catLevel&&!cats[p.cat])html+=catBanner(p,lv)
- if(hit.id!==played){played=hit.id;attack(hit,wearing(7));cue(hit.team?'Double impact!':'Station complete')}
+ if(hit.id!==played){
+  played=hit.id
+  if(run?.finishedId===hit.id){
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)celebrateRoutine()
+   cue('Routine complete!')
+  }else{
+   attack(hit,wearing(7))
+   cue(hit.team?'Double impact!':'Station complete')
+  }
+ }
  }
  else if(page==='Quests'){
  html+=boss+bars('Level '+lv,xp%200,200)+'<h2>Daily missions</h2><small>Reset at midnight in Coos Bay • Rest days never reduce XP</small>'+missions.map(([n,v,m,r])=>bars(n+' · +'+r+' XP',v,m)).join('')+(p.claims.includes(day(s.now))?'Chest opened · +150 gold':missions.every(m=>m[1]>=m[2])?btn('Open chest · +150 gold',"sync('claim');cue('Treasure unlocked')",'gold'):'🔒 Complete all missions to unlock the chest')
@@ -478,6 +487,26 @@ function previewStation(){
  stationIntro({seconds:Number(f.minutes.value)*60+Number(f.seconds.value),name:f.exercise.value||f.custom.value.trim()||'Custom exercise'},true)
 }
 
+function celebrateRoutine(){
+ document.querySelector('.scene')?.remove()
+ const layer=document.createElement('button')
+ layer.className='scene routineVictory'
+ layer.setAttribute('aria-label','Routine complete. Skip celebration')
+ layer.innerHTML='<video muted playsinline src="./task-complete.mp4"></video><small>Tap to skip</small>'
+ const video=layer.querySelector('video')
+ video.muted=true
+ const timer=setTimeout(close,9000)
+ function close(){
+  clearTimeout(timer)
+  video.pause()
+  layer.remove()
+ }
+ layer.onclick=video.onended=video.onerror=close
+ layer.onkeydown=e=>{if(e.key==='Escape')close()}
+ document.body.append(layer)
+ layer.focus({preventScroll:true})
+ video.play().catch(close)
+}
 function scene(content,duration){
  document.querySelector('.scene')?.remove()
  const layer=document.createElement('div');layer.className='scene'
@@ -701,4 +730,7 @@ button{overflow-wrap:anywhere}
 @keyframes catLeap{0%,31%{opacity:0;transform:translateY(80%) scale(.3)}43%{opacity:1;transform:translate(-110%,-160%) scale(1.4) rotate(-12deg)}56%,100%{transform:none}}
 .catHero .catFace{animation:catFloat 2s ease-in-out infinite alternate}
 @keyframes catFloat{to{transform:translateY(-6px) rotate(3deg)}}}
+
+button.scene.routineVictory{width:100%;height:100%;border:0;padding:0;margin:0;align-content:center;gap:10px;border-radius:0;background:radial-gradient(#12365b,#030716 78%)}
+.routineVictory video{display:block;width:min(100vw,92dvh,720px);max-height:88vh;object-fit:contain;pointer-events:none}
 </style>

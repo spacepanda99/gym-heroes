@@ -164,7 +164,7 @@ function trackRun(){
  if(a){if(run.station!==a.id)setRun({...run,station:a.id});return}
  if(!run.station)return
  const done=s.log.some(l=>l.id===run.station)
- setRun({...run,station:null,pos:run.pos+(done?1:0)})
+ setRun({...run,finishedId:done&&run.pos+1===run.items.length?run.station:null,station:null,pos:run.pos+(done?1:0)})
  if(done&&page==='reward'&&run.pos<run.items.length)gapEnd=Date.now()+GAP*1000
 }
 function nextUp(){
@@ -176,7 +176,7 @@ function nextUp(){
 }
 function afterStation(){
  const next=run?.items[run.pos]
- if(!next)return '<h2>Routine complete!</h2>'+btn('Done',"endRoutine()",'gold')
+ if(!next)return '<h2>Routine complete!</h2>'+btn('Done',"endRoutine()",'gold')+' '+btn('Replay celebration','celebrateRoutine()','plain')
  return `<article><small>Next up</small><div class="routineArt big">${equipment(next.name)}</div><strong>${esc(next.name)} · ${duration(next.seconds)}</strong>
  <h2>${gapEnd?'Starts in <span id="gap">'+GAP+'</span>s':''}</h2>${btn('Start now','startNext()','gold')} ${btn('Cancel routine','cancelWorkout()','plain')}</article>`
 }

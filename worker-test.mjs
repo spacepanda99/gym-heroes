@@ -6,7 +6,7 @@ const db=new DatabaseSync(':memory:')
 db.exec(fs.readFileSync('drizzle/0000_squads.sql','utf8'))
 const env={DB:{prepare(q){return {bind(...args){const stmt=db.prepare(q);return {first:()=>stmt.get(...args),run:()=>({meta:stmt.run(...args)})}}}}}}
 const url='https://example.org/'
-for(const file of ['','manifest.webmanifest','icon-192.png','icon-512.png','heroes.png','game.mjs','equipment.js','routines.js','music.js','seed.js','art.js','sw.js']){
+for(const file of ['','manifest.webmanifest','icon-192.png','icon-512.png','heroes.png','game.mjs','equipment.js','routines.js','music.js','seed.js','task-complete.mp4','art.js','sw.js']){
  const r=await app.fetch(new Request(url+file),env)
  assert.equal(r.status,200)
  assert.equal((await r.arrayBuffer()).byteLength,fs.statSync(file||'index.html').size)
