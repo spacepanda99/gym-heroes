@@ -146,6 +146,7 @@ function readyView(){
  <div class="routineRow"><div class="routineArt">${equipment(first.name)}</div><strong>${esc(first.name)}</strong></div>
  <div class="readyTime">${duration(first.seconds)}</div>
  ${first.notes?'<small>'+esc(first.notes)+'</small>':''}
+ ${howButton(first.name)}
  ${k>=0?'<small>♫ '+esc(playlistTitle(list[k],k))+'</small>':''}
  </div>
  <button class="beginRun" onclick="beginRoutine()">Begin routine</button>
@@ -205,6 +206,7 @@ function afterStation(){
  const next=run?.items[run.pos]
  if(!next)return '<h2>Routine complete!</h2>'+btn('Done',"endRoutine()",'gold')+' '+btn('Replay celebration','celebrateRoutine()','plain')
  return `<article><small>Next up</small><div class="routineArt big">${equipment(next.name)}</div><strong>${esc(next.name)} · ${duration(next.seconds)}</strong>
+ ${howButton(next.name)}
  <h2>${gapEnd?'Starts in <span id="gap">'+GAP+'</span>s':''}</h2>${btn('Start now','startNext()','gold')} ${btn('Cancel routine','cancelWorkout()','plain')}</article>`
 }
 function routineTick(){
@@ -246,6 +248,7 @@ function editView(){
  if(!r)return homeRoutines()
  return `${btn('‹ Battle plans',"go('Workout')")}<label>Routine name<input class="routineName" maxlength="60" value="${attr(r.name)}" onchange="renameRoutine(this.value)"></label>${musicPicker(r.id)}<small><span id="routineTotal">${total(r.items)}</span> total</small>`+
  r.items.map((x,k)=>`<article><div class="routineRow"><div class="routineArt">${equipment(x.name)}</div><strong>${k+1}. ${esc(x.name)}<small>${esc(x.notes||'')}</small></strong></div>
+ ${howButton(x.name)}
  ${timeInputs('edit',x.seconds,k)}
  <div class="row"><button aria-label="Move up" onclick="moveItem(${k},-1)" ${k?'':'disabled'}>↑</button><button aria-label="Move down" onclick="moveItem(${k},1)" ${k<r.items.length-1?'':'disabled'}>↓</button><button onclick="removeItem(${k})">Remove</button></div></article>`).join('')+
  btn('+ Add exercises',"go('add')",'gold')+(r.items.length?' '+btn('▶ Start routine',"startRoutine('"+r.id+"')",'gold'):'')

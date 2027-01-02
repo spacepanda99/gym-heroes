@@ -3,12 +3,13 @@ import {createHash} from 'node:crypto'
 fs.mkdirSync('docs',{recursive:true})
 const read=f=>fs.readFileSync(f,'utf8')
 const save=(f,data)=>fs.writeFileSync('docs/'+f,data)
-const files=['peer.js','presence.js','heroes.png','team.png','gear.png','art.js','equipment.js','golf.js','routines.js','music.js','home.webp','strength.webp','cardio.webp','moves.webp','lifts.webp','seed.js','task-complete.mp4','icon-192.png','icon-512.png']
+const files=['peer.js','presence.js','heroes.png','team.png','gear.png','art.js','equipment.js','golf.js','howto.js','routines.js','music.js','home.webp','strength.webp','cardio.webp','moves.webp','lifts.webp','seed.js','task-complete.mp4','icon-192.png','icon-512.png']
 const hash=createHash('sha256')
 for(const f of [...files,'index.html','game.mjs','manifest.webmanifest','pages.mjs','sw.js'])hash.update(fs.readFileSync(f))
 const release=hash.digest('hex').slice(0,15)
 const bannerVersion=createHash("sha256").update(fs.readFileSync("home.webp")).digest("hex").slice(0,15)
 for(const f of files)save(f,fs.readFileSync(f))
+fs.cpSync('clips','docs/clips',{recursive:true})
 save('.nojekyll','')
 save('game.js',read('game.mjs'))
 save('release.json',JSON.stringify({release}))
