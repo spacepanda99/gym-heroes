@@ -83,6 +83,8 @@ const equipmentTiles=new Map([
   ['Battle ropes',47],
 ])
 function equipment(name=''){
+  const drawn=typeof golfArt==='function'&&golfArt(name)
+  if(drawn)return drawn
   const tile=equipmentTiles.get(name)
   if(tile!==undefined){
     const sheet=['strength','cardio','moves','lifts'][tile>>4]
@@ -158,6 +160,7 @@ function equipment(name=''){
   return `<svg viewBox="0 0 120 88" width="100%" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="78" rx="55" ry="5" fill="#000819" opacity=".6"/>${art}</svg>`
 }
 function muscleTargets(name=''){
+ if(typeof golfMoves==='object'&&Object.hasOwn(golfMoves,name))return golfMoves[name][0].split(' ')
  const n=name.toLowerCase()
  for(const [re,list] of [
    [/rowing machine/,'Back Arms Quads Glutes'],

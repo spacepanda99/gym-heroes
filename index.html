@@ -143,7 +143,7 @@ main>#music{grid-column:1/-1;margin:8px 12px;min-width:0;background:#0b1930}
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="/peer.js"></script><script src="/presence.js"></script><script src="/art.js"></script><script src="/equipment.js"></script><script src="/routines.js"></script><script src="/music.js"></script><script src="/seed.js"></script><script type="module">import * as game from "./game.mjs"; Object.assign(window,game);boot()</script><script>
+<script src="/peer.js"></script><script src="/presence.js"></script><script src="/art.js"></script><script src="/equipment.js"></script><script src="/golf.js"></script><script src="/routines.js"></script><script src="/music.js"></script><script src="/seed.js"></script><script type="module">import * as game from "./game.mjs"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.room||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -157,7 +157,7 @@ let i=((savedHero==='0'||savedHero==='1'))?Number(savedHero):null,s,page='Workou
 history.replaceState(null,'',location.pathname)
 function invite(){ $('#link').value=location.href+'#'+key+'/'+(1-i);$('dialog').showModal()}
 async function copyLink(btn){$('#link').select();try{await navigator.clipboard.writeText($('#link').value);btn.textContent='Copied!'}catch{btn.textContent='Select and copy above'}}
-const groups=['Treadmill','Stair climber','Machines','Free weights','More cardio']
+const groups=['Treadmill','Stair climber','Machines','Free weights','More cardio','Golf & mobility']
 function esc(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function time(ms){let n=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function remaining(a){return a.seconds*1000-a.elapsed-(a.start?Date.now()+offset-a.start:0)}
@@ -247,7 +247,7 @@ function boot(){
  lockPortrait()
  document.addEventListener('visibilitychange',lockPortrait)
  document.addEventListener('fullscreenchange',lockPortrait)
- if(typeof localOnly!=='undefined')applyToday();run=loadRun()
+ if(typeof localOnly!=='undefined'){applyToday();applyGolf()}run=loadRun()
  if(i!==null){pulse();locateGym()}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
  window.addEventListener('online',()=>sync())
