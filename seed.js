@@ -7,12 +7,22 @@ function applyToday(){
  const items=[['Treadmill walk',15,''],['Stair climber',15,''],['Hip abduction',6,'70 lb · 3 sets · 30 reps'],['Leg press',6,'40 lb · 3 sets · 25 reps'],['Leg extension',5,'30 lb · 3 sets · 20 reps'],['Leg curl',5,'25 lb · 3 sets · 15 reps'],['Ab crunch',8,'100 reps']].map(([name,minutes,notes])=>({name,seconds:minutes*60,notes}))
  // Match only the exact timestamps and stations from the original import.
  const session={sessionId:seedId+'-legday',routineName:'Leg day'}
+ // Mike confirmed 3 sets of 15 for the imported workout only.
+ function mikeNotes(notes){
+  return notes.replace(/3 sets · (30|25|20) reps$/, '3 sets · 15 reps')
+ }
  if(old.seed===seedId){
   let end=workoutEnd,changed=false
   for(const x of items.slice().reverse()){
-   for(const row of old.log||[])if(!row.sessionId&&row.end===end&&row.name===x.name&&row.seconds===x.seconds){
-    Object.assign(row,session)
-    changed=true
+   for(const row of old.log||[])if(row.end===end&&row.name===x.name&&row.seconds===x.seconds){
+    if(!row.sessionId){
+     Object.assign(row,session)
+     changed=true
+    }
+    if(row.i===0&&row.sessionId===session.sessionId&&row.notes===x.notes&&mikeNotes(x.notes)!==x.notes){
+     row.notes=mikeNotes(x.notes)
+     changed=true
+    }
    }
    end-=x.seconds*1000
   }
@@ -23,7 +33,7 @@ function applyToday(){
  const done={}
  let at=workoutEnd-items.reduce((v,x)=>v+x.seconds*1000,0)
  for(const x of items){
-  for(const j of [0,1])update(done,{i:j,op:'start',...session,...x},at)
+  for(const j of [0,1])update(done,{i:j,op:'start',...session,...x,notes:j===0?mikeNotes(x.notes):x.notes},at)
   at+=x.seconds*1000
   for(const j of [0,1])update(done,{i:j,op:'read'},at)
  }
