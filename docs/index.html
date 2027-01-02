@@ -126,7 +126,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=421c5b17c76c179"></script><script src="./presence.js?v=421c5b17c76c179"></script><script src="./art.js?v=421c5b17c76c179"></script><script src="./equipment.js?v=421c5b17c76c179"></script><script src="./routines.js?v=421c5b17c76c179"></script><script src="./music.js?v=421c5b17c76c179"></script><script src="./seed.js?v=421c5b17c76c179"></script><script type="module">import * as game from "./game.js?v=421c5b17c76c179"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=f91d16b8844f250"></script><script src="./presence.js?v=f91d16b8844f250"></script><script src="./art.js?v=f91d16b8844f250"></script><script src="./equipment.js?v=f91d16b8844f250"></script><script src="./routines.js?v=f91d16b8844f250"></script><script src="./music.js?v=f91d16b8844f250"></script><script src="./seed.js?v=f91d16b8844f250"></script><script type="module">import * as game from "./game.js?v=f91d16b8844f250"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -198,7 +198,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='421c5b17c76c179'
+const installedRelease='f91d16b8844f250'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -395,7 +395,7 @@ function render(){
  }
  else if(page==='Shop')html+=catBanner(p,lv)+'<h2>Hero inventory</h2><small>Earn 20 gold at each station. Equipped items appear on your squad portrait or in battle.</small>'+shop.map((n,k)=>`<article>${['💎','🔥','⚔️','❄️','🦊','🌅','💪','☄️'][k]} ${n} <p>${p.items.includes(k)?btn(wearing(k)?'Unequip':'Equip',"sync('wear',{n:"+k+"})"):coins>=50*(k+1)?btn('Buy · '+50*(k+1),"sync('buy',{n:"+k+"})"):50*(k+1)+' gold'}</p></article>`).join('')
  else if(page==='Studio')html+=showcase()
- else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Pair phones','pairHomeAction()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
+ else if(page==='More')html+=btn('Hero studio',"go('Studio')",'gold')+'<h2>Training tools</h2><label><input style="width:auto" type="checkbox" id="cuts" onchange="localStorage.cutscenes=this.checked?&quot;on&quot;:&quot;off&quot;"> Exercise intros</label>'+['Dashboard','Body'].map(n=>btn(n,"go('"+n+"')",'gold')).join('')+btn('Sound '+(sound?'on':'off'),"sound=!sound;localStorage.sound=sound;render();cue('')")+btn('Voice '+(voice?'on':'off'),"voice=!voice;localStorage.voice=voice;render();cue('Voice enabled')")+btn('Play squad intro','intro()')+'<article>Install from your browser menu using Add to Home Screen. Timers reconcile when you return. Keep the app open for voice and sound.</article>'+btn('Pair phones','pairHomeAction()')+btn('Export log','backup()')+'<label>Restore log to empty squad<input type="file" accept=".json" onchange="restore(this)"></label>'
  else if(page==='Body')html=html+bodyPanel()
  else if(page==='Dashboard')html+=dashboard(log)
  else if(page==='Routines')html+=routinesView()
@@ -620,13 +620,12 @@ function catView(p,lv,coins,xp){
 }
 function showcase(){
  const {lv}=stats(s,i,s.now)
- return `<h2>Hero studio</h2><div class="studio">${heroFrame(i,false,3)}${heroFrame(i,true,3)}</div><div class="row"><small>Training • LV 1</small><small>Champion • ${lv>=5?'Equipped':'Unlocks at LV 5'}</small></div><p>At level 5, your hero wears champion armor in battle. Later ranks change the glow on your squad portrait.</p>`+btn('Preview Double Impact','attack({team:true},false,true)','gold')+btn('Preview solo attack','attack({i},false,true)')+btn('Play intro','intro()')
+ return `<h2>Hero studio</h2><div class="studio">${heroFrame(i,false,3)}${heroFrame(i,true,3)}</div><div class="row"><small>Training • LV 1</small><small>Champion • ${lv>=5?'Equipped':'Unlocks at LV 5'}</small></div><p>At level 5, your hero wears champion armor in battle. Later ranks change the glow on your squad portrait.</p>`+btn('Preview Double Impact','attack({team:true},false,true)','gold')+btn('Preview solo attack','attack({i},false,true)')+btn('Play squad intro','intro()')
 }
 if(i===null){
  $('#portraits').innerHTML=names.map((n,j)=>`<button aria-label="Play as ${n}" onclick="pick(${j})">${heroFrame(j,false)}${n}</button>`).join('')
  $('#heroPick').showModal()
- sessionStorage.intro=1
-}else if(!sessionStorage.intro&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.intro=1;intro()}
+}
 </script>
 <div id="toast" hidden></div>
 <style>
