@@ -33,6 +33,24 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 </style>
 <style>#music{border:1px solid #35608a;border-radius:10px;padding:10px;margin-bottom:12px}#music summary{cursor:pointer;font-weight:900;font-style:italic}#music form{display:grid;gap:8px;margin-top:10px}#playlists .row{margin-top:8px}#playlists .remove{flex:0 0 52px}#spotify iframe{width:100%;border:0;border-radius:12px;margin-top:10px}#spotify[hidden]{display:none}#openSpotify{color:#56ecff}#musicError{color:#ffad91}</style>
 <style>main section{overflow:clip}body{grid-template-columns:minmax(0,1fr)}main{min-width:0;justify-self:center}#panel{min-width:0}.flowBar{position:sticky;top:61px;z-index:3;background:#091629;border-bottom:1px solid #35608a;padding:8px 0}#flow{overflow-x:auto}#flow ol{display:flex;list-style:none;margin:0;padding:0 0 6px}#flow li{flex:0 0 118px;position:relative;margin-right:22px;border:1px solid cyan;border-radius:9px;padding:7px;text-align:center;background:#122846;font-size:13px}#flow li:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;translate:0 -50%;color:#56ecff;font-size:18px}#flow li b,#flow li span,#flow li time{display:block}#flow li time{color:#ffdf31;font-weight:900}.flowFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.flowFoot button{padding:8px 12px}.addTime{display:flex;gap:6px;width:100%;margin:8px 0}.addTime label{flex:1;min-width:0;margin:0}.addTime input{width:100%;padding:8px 4px;text-align:center}</style>
+<style>
+.heroStats{margin:12px 0;border:1px solid #438cc2;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#203261,#0c203c 58%,#113f54);box-shadow:inset 0 2px #80eaff33,0 5px 15px #0005;font-variant-numeric:tabular-nums}
+.heroTop{display:grid;grid-template-columns:52px 1fr;gap:11px;align-items:center;padding:10px 12px;background:repeating-linear-gradient(115deg,transparent 0 12px,#9aeaff08 12px 14px)}
+.levelShield,.levelShield b{clip-path:polygon(50% 0,100% 14%,93% 71%,50% 100%,7% 71%,0 14%);background:linear-gradient(115deg,#ffb62e,#fff7aa 42%,#ffa506 74%,#fff3ab);padding:3px}
+.levelShield b{background:linear-gradient(135deg,#3c3164,#080f2c 65%);display:block;text-align:center;color:#ffe463;font:italic 950 23px/1 system-ui;padding:7px 0 10px}
+.levelShield span{display:block;font-size:10px;letter-spacing:1px}
+.heroName,.heroAvg{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.heroName strong{font-size:20px}.heroName b{color:#87f7ff;font-size:13px}
+.xpRail{height:11px;margin-top:5px;background:#040e20;transform:skew(-15deg);box-shadow:0 0 0 1px #5883aa;position:relative}
+.xpRail div{height:100%;background:linear-gradient(#bcffff,#11dfed 46%,#069bc5);box-shadow:0 0 10px #00ffff66}
+.xpRail:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#07193399 calc(10% - 2px) 10%)}
+.heroTotals{display:grid;grid-template-columns:1.2fr 1.4fr .85fr;text-align:center;padding:10px 0;background:#030e22a8;border-block:1px solid #78dfff42}
+.heroTotals div+div{border-left:1px solid #4084a8}
+.heroTotals span{display:block;color:#bdd7ed;font:bold 11px/1.5 system-ui;text-transform:uppercase}
+.heroTotals b{font-size:clamp(16px,5vw,22px);overflow-wrap:anywhere;color:#6cf8ff}
+.heroTotals div:nth-child(2) b{color:#ffdc60}.heroTotals div:last-child b{color:white}
+.heroAvg{padding:8px 12px;font-size:13px;color:#dbedff;flex-wrap:wrap}.heroAvg b{color:white}
+</style>
 <style>#homeLists{text-align:left;padding-inline:12px}.homeRoutines{border:1px solid #42e6ff;border-radius:12px;background:#0d2440;padding:10px;margin:14px 0}.homeRoutines h2{margin:0 0 8px}.homeRoutine{display:flex;gap:8px;margin-bottom:8px}.homeRoutine .openRoutine{flex:1;text-align:left;overflow-wrap:anywhere}.homeRoutine .openRoutine small{margin:2px 0 0;font-style:normal}.homeRoutine .gold{flex:0 0 96px}.moreRoutines{display:block;width:100%;margin-bottom:8px}</style>
 <style>#flow li button{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;box-shadow:none;font:inherit;font-style:normal;color:inherit}#flow li button b{color:#56ecff}.stepBox{width:min(92vw,360px);background:#0d2440;color:white;border:1px solid cyan;border-radius:16px;text-align:center}.stepBox::backdrop{background:#050e1dcc}.stepBox>button{display:block;width:100%;margin-top:10px}</style>
 <main><div id="quickBar">
@@ -108,7 +126,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=5e4106f6eb9e2b1"></script><script src="./presence.js?v=5e4106f6eb9e2b1"></script><script src="./art.js?v=5e4106f6eb9e2b1"></script><script src="./equipment.js?v=5e4106f6eb9e2b1"></script><script src="./routines.js?v=5e4106f6eb9e2b1"></script><script src="./music.js?v=5e4106f6eb9e2b1"></script><script src="./seed.js?v=5e4106f6eb9e2b1"></script><script type="module">import * as game from "./game.js?v=5e4106f6eb9e2b1"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=d8038fe96d6e3e6"></script><script src="./presence.js?v=d8038fe96d6e3e6"></script><script src="./art.js?v=d8038fe96d6e3e6"></script><script src="./equipment.js?v=d8038fe96d6e3e6"></script><script src="./routines.js?v=d8038fe96d6e3e6"></script><script src="./music.js?v=d8038fe96d6e3e6"></script><script src="./seed.js?v=d8038fe96d6e3e6"></script><script type="module">import * as game from "./game.js?v=d8038fe96d6e3e6"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -180,7 +198,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='5e4106f6eb9e2b1'
+const installedRelease='d8038fe96d6e3e6'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
@@ -332,7 +350,7 @@ function render(){
  $('.art').innerHTML='<div class="spark"></div>'+[2,4,6].filter(wearing).map(n=>'<em>'+['⚔️','🦊','💪'][[2,4,6].indexOf(n)]+'</em>').join('')
  $('.art').style.setProperty('--glow',wearing(1)?'#ff6740':wearing(0)?'cyan':['transparent','#7fe','#39f','#d9f','#fa3','#f57','#fff','gold'][rank])
  $('main').className=['Cats','ready','setup','timer','reward','add'].includes(page)?'compact':''
- $('#homeLists').innerHTML=page==='Workout'?homeRoutines():''
+ $('#homeLists').innerHTML=page==='Workout'?heroStats(log,lv,xp)+homeRoutines():''
  const weakness=['Strength','Treadmill & rowing','Stairs & cycling','Strength'][stage%4]
  const boss=`<div class="encounter">${monster(stage%4)}</div><div class="row"><strong>${bosses[stage%4]}</strong><b style="text-align:right">${hp} / 1000 HP</b></div><progress max="1000" value="${hp}"></progress><small>Stage ${stage+1} • Weakness · ${weakness} (+10 damage)</small>`
  let html=['ready','setup','timer','reward'].includes(page)?'':`<div class="row"><strong>${names[i]} · ${ranks[rank]}</strong><b style="text-align:right">◆ ${coins} gold</b></div><nav>${['Workout','Routines','Quests','HQ','Log','More'].map(n=>btn(n,"go('"+n+"')",page===n?'selected':'')).join('')}</nav>`
@@ -414,14 +432,42 @@ function sessionLog(log){
   }).join('')}</details></article>`
  }).join('')||'Finish a station to record your first workout.'
 }
+function number(l,k){
+ const match=(l.notes||'').match(new RegExp('([0-9.]+) '+k))
+ return Number(match?.[1])||0
+}
+function trainingTotals(log){
+ const visits=new Set()
+ let elapsed=0,lifted=0
+ for(const l of log){
+  visits.add(day(l.end))
+  elapsed+=l.elapsed
+  lifted+=number(l,'lb')*number(l,'sets')*number(l,'reps')
+ }
+ return {elapsed,lifted,visits:visits.size}
+}
+function heroStats(log,lv,xp){
+ const {elapsed,lifted,visits}=trainingTotals(log)
+ const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
+ const clock=ms=>{
+  const seconds=Math.round(ms/1000),mins=Math.floor(seconds/60)
+  return mins>=60?Math.floor(mins/60)+'h '+mins%60+'m':mins?mins+'m '+seconds%60+'s':seconds+'s'
+ }
+ return `<div class="heroStats" role="group" aria-label="Lifetime training stats">
+ <div class="heroTop"><div class="levelShield"><b><span>LEVEL</span>${lv}</b></div>
+ <div><div class="heroName"><strong>${names[i]}</strong><b>${xp%200} / 200 XP</b></div>
+ <div class="xpRail" role="progressbar" aria-label="Progress to level ${lv+1}" aria-valuenow="${xp%200}" aria-valuemax="200"><div style="width:${xp%200/2}%"></div></div></div></div>
+ <div class="heroTotals"><div><span>Time logged</span><b>${clock(elapsed)}</b></div><div><span>Weight lifted</span><b>${fmt(lifted)} lb</b></div><div><span>Visits</span><b>${visits}</b></div></div>
+ <div class="heroAvg"><span>Avg per visit</span><b>${visits?clock(elapsed/visits)+' · '+fmt(lifted/visits)+' lb':'—'}</b></div></div>`
+}
 function dashboard(log){
- const number=(l,k)=>+(l.notes.match(new RegExp('([0-9.]+) '+k))?.[1]||0)
+ const {elapsed,lifted,visits}=trainingTotals(log)
  const total=f=>log.reduce((v,l)=>v+f(l),0)
  const days=Array.from({length:28},(_,k)=>day(s.now-(27-k)*86400000))
  const minutes=days.map(d=>log.filter(l=>day(l.end)===d).reduce((v,l)=>v+l.elapsed/60000,0))
  const used=log.filter(l=>s.now-l.end<86400000).flatMap(l=>muscleTargets(l.name))
  const next=library[2].find(n=>!muscleTargets(n).some(m=>used.includes(m)))
- return '<h2>Training report · '+total(l=>l.xp)+' XP</h2>'+sessionLog(log)+'<article>'+Math.round(total(l=>l.elapsed)/60000)+' min · '+total(l=>number(l,'mi')).toFixed(1)+' mi · '+total(l=>number(l,'lb')*number(l,'sets')*number(l,'reps'))+' lb lifted<br>'+new Set(log.map(l=>day(l.end))).size+' training days</article><h2>Last 28 days</h2><div class="calendar">'+days.map((d,k)=>`<span class="${minutes[k]?'selected':''}">${d.slice(-2)}</span>`).join('')+'</div>'+[0,1,2,3].map(k=>bars('Week '+(k+1)+' · min',Math.round(minutes.slice(7*k,7*k+7).reduce((a,b)=>a+b,0)),Math.max(60,Math.ceil(Math.max(...minutes)*7)))).join('')+'<h2>Last 7 days · minutes</h2>'+minutes.slice(-7).map((v,k)=>bars(days[21+k],Math.round(v),Math.max(30,Math.ceil(Math.max(...minutes))))).join('')+'<article>Training suggestion · '+(next?next+' targets an area outside your last 24 hours.':'Take a recovery day.')+' Rest if you feel sore.</article><h2>Personal bests</h2>'+[...new Set(log.map(l=>l.name))].map(n=>{let rows=log.filter(l=>l.name===n);return '<article>'+esc(n)+' · '+time(Math.max(...rows.map(l=>l.elapsed)))+' · '+Math.max(...rows.map(l=>number(l,'lb')))+' lb'+muscles(n)+'</article>'}).join('')
+ return '<h2>Training report · '+total(l=>l.xp)+' XP</h2>'+sessionLog(log)+'<article>'+Math.round(elapsed/60000)+' min · '+total(l=>number(l,'mi')).toFixed(1)+' mi · '+lifted+' lb lifted<br>'+visits+' training days</article><h2>Last 28 days</h2><div class="calendar">'+days.map((d,k)=>`<span class="${minutes[k]?'selected':''}">${d.slice(-2)}</span>`).join('')+'</div>'+[0,1,2,3].map(k=>bars('Week '+(k+1)+' · min',Math.round(minutes.slice(7*k,7*k+7).reduce((a,b)=>a+b,0)),Math.max(60,Math.ceil(Math.max(...minutes)*7)))).join('')+'<h2>Last 7 days · minutes</h2>'+minutes.slice(-7).map((v,k)=>bars(days[21+k],Math.round(v),Math.max(30,Math.ceil(Math.max(...minutes))))).join('')+'<article>Training suggestion · '+(next?next+' targets an area outside your last 24 hours.':'Take a recovery day.')+' Rest if you feel sore.</article><h2>Personal bests</h2>'+[...new Set(log.map(l=>l.name))].map(n=>{let rows=log.filter(l=>l.name===n);return '<article>'+esc(n)+' · '+time(Math.max(...rows.map(l=>l.elapsed)))+' · '+Math.max(...rows.map(l=>number(l,'lb')))+' lb'+muscles(n)+'</article>'}).join('')
 }
 function bodyPanel(){return '<h2>Private progress</h2><small>Stored only in this browser under the selected hero. Anyone using this browser may see your check-ins.</small><form onsubmit="record(event)"><label>Weight · lb<input type="number" step=".1" min="1" name="weight"></label><label>Waist · inches<input type="number" step=".1" min="1" name="waist"></label><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><button class="gold">Save check-in</button></form><div id="photos"></div>'}
 function localDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('gym-heroes-private',1);r.onupgradeneeded=()=>r.result.createObjectStore('entries',{keyPath:'id'});r.onsuccess=()=>resolve(r.result.transaction('entries','readwrite').objectStore('entries'));r.onerror=reject})}
