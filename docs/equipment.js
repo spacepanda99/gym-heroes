@@ -6,7 +6,88 @@ const library = [
   ['One-arm dumbbell row (bench-supported)','Barbell curl','Dumbbell press','Dumbbell row','Biceps curls','Bench press','Goblet squat','Lunges','Deadlift','Kettlebell swing','Triceps extensions','Dumbbell shoulder press','Lateral raise','Front raise','Hammer curl','Romanian deadlift','Bent-over row','Dumbbell fly','Incline dumbbell press','Dumbbell shrug','Split squat','Dumbbell step-up','Farmer carry','Kettlebell deadlift','Kettlebell squat','Barbell row','EZ-bar curl'],
   ['Rowing machine','Bike','Elliptical','Arc trainer','Recumbent bike','Spin bike','Arm bike','Indoor walk','Jump rope','Battle ropes']
 ]
+// Four 4x4 sheets in row-major order. Custom exercises retain the SVG fallback.
+const equipmentTiles=new Map([
+  ['Treadmill walk',24],
+  ['Treadmill run',24],
+  ['Incline walk',24],
+  ['Treadmill intervals',24],
+  ['Stair climber',25],
+  ['Stair intervals',25],
+  ['Seated row',0],
+  ['Lat pulldown',1],
+  ['Chest press',2],
+  ['Smith machine bench press',3],
+  ['Shoulder press',4],
+  ['Leg press',5],
+  ['Leg extension',6],
+  ['Leg curl',7],
+  ['Pec fly',8],
+  ['Cable row',9],
+  ['Ab crunch',10],
+  ['Hip abduction',11],
+  ['Hip adduction',12],
+  ['Triceps press',13],
+  ['Biceps curl',14],
+  ['Back extension',15],
+  ['Rear delt fly',8],
+  ['Assisted pull-up',16],
+  ['Assisted dip',16],
+  ['Calf raise',17],
+  ['Glute kickback',18],
+  ['Cable face pull',19],
+  ['Cable crossover',19],
+  ['Torso rotation',20],
+  ['Smith machine squat',21],
+  ['Smith machine lunge',21],
+  ['Hack squat',22],
+  ['Cable pushdown',19],
+  ['Cable woodchop',19],
+  ['Hip thrust',23],
+  ['One-arm dumbbell row (bench-supported)',32],
+  ['Barbell curl',33],
+  ['Dumbbell press',48],
+  ['Dumbbell row',49],
+  ['Biceps curls',35],
+  ['Bench press',36],
+  ['Goblet squat',37],
+  ['Lunges',38],
+  ['Deadlift',39],
+  ['Kettlebell swing',40],
+  ['Triceps extensions',41],
+  ['Dumbbell shoulder press',34],
+  ['Lateral raise',42],
+  ['Front raise',50],
+  ['Hammer curl',51],
+  ['Romanian deadlift',52],
+  ['Bent-over row',43],
+  ['Dumbbell fly',53],
+  ['Incline dumbbell press',54],
+  ['Dumbbell shrug',55],
+  ['Split squat',56],
+  ['Dumbbell step-up',57],
+  ['Farmer carry',58],
+  ['Kettlebell deadlift',59],
+  ['Kettlebell squat',37],
+  ['Barbell row',43],
+  ['EZ-bar curl',60],
+  ['Rowing machine',26],
+  ['Bike',27],
+  ['Elliptical',28],
+  ['Arc trainer',29],
+  ['Recumbent bike',30],
+  ['Spin bike',31],
+  ['Arm bike',44],
+  ['Indoor walk',45],
+  ['Jump rope',46],
+  ['Battle ropes',47],
+])
 function equipment(name=''){
+  const tile=equipmentTiles.get(name)
+  if(tile!==undefined){
+    const sheet=['strength','cardio','moves','lifts'][tile>>4]
+    return `<svg aria-hidden="true" width="100%" viewBox="0 0 100 100" style="border-radius:9px"><svg width="100" height="100" overflow="hidden"><image href="./${sheet}.webp" width="400" height="400" x="${-100*(tile%4)}" y="${-100*((tile>>2)%4)}"/></svg></svg>`
+  }
   const n=name.toLowerCase(),is=r=>r.test(n)
   const metal='#738bad',rim='#cbecff',ink='#0b152b',cyan='#39e0ff',pad='#263d60',gold='#ffd04a'
   const line=(d,c=metal,w=5)=>`<path d="M${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`
@@ -80,7 +161,10 @@ function muscleTargets(name=''){
  const n=name.toLowerCase()
  for(const [re,list] of [
    [/rowing machine/,'Back Arms Quads Glutes'],
-   [/leg curl|deadlift|swing|back extension/,'Hamstrings Glutes Back'],
+   [/hip adduction/,'Adductors'],
+   [/leg extension/,'Quads'],
+   [/leg curl/,'Hamstrings'],
+   [/deadlift|swing|back extension/,'Hamstrings Glutes Back'],
    [/biceps|curl|triceps|pushdown|dip|arm bike/,'Arms'],
    [/shoulder|lateral|front raise|battle ropes/,'Shoulders Arms'],
    [/rear delt|face pull|shrug/,'Shoulders Back'],
@@ -105,7 +189,7 @@ function muscles(name){
    (back?area('Back','0 20L15 28L17 43L9 58L0 47')+area('Back','0 47L10 57L12 66L0 70')+
    area('Glutes','0 68L12 64L16 76Q7 85 0 77')+area('Hamstrings','2 79L16 78L14 104L6 104'):
    area('Chest','0 28L11 27L17 39Q8 46 0 42')+area('Core','0 43L15 42L11 62L0 72')+
-   area('Quads','1 74L12 64Q20 74 14 101L6 101L2 87'))
+   area('Quads','1 74L12 64Q20 74 14 101L6 101L2 87')+area('Adductors','1 74L8 76L5 95L2 87'))
   return `<g transform="translate(${x} 0)" stroke="#0a1d34" stroke-width="1.2"><ellipse cx="0" cy="13" rx="8" ry="10" fill="#85a0b9"/>${[1,-1].map(side=>`<g transform="scale(${side} 1)"><path fill="#93abc1" d="M0 18H5L7 24L17 27L24 39L28 55L34 77L32 85L28 78L21 58L16 45L12 61L17 76L15 104L16 115L13 135L17 142H8L4 103L0 79Z"/>${half}</g>`).join('')}</g>`
  }
  return `<svg viewBox="0 0 224 166" width="100%" role="img" aria-label="Primary areas: ${targets.join(', ')||'unspecified'}">${view(63,false)}${view(161,true)}<g fill="#c8e1f5" font-size="10" font-family="system-ui" text-anchor="middle"><text x="63" y="157">FRONT</text><text x="161" y="157">BACK</text></g></svg>`
