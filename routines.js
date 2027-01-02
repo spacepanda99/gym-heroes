@@ -72,7 +72,34 @@ function saveTime(button){
 }
 function flowChart(items){
  if(!items.length)return '<small>Your routine will build here as you add exercises.</small>'
- return '<ol>'+items.map((x,k)=>`<li><b>${k+1}</b><span>${esc(x.name)}</span><time>${duration(x.seconds)}</time></li>`).join('')+'</ol>'
+ return '<ol>'+items.map((x,k)=>`<li><button type="button" aria-label="Edit ${attr(x.name)}" onclick="openStep(${k})"><b>${k+1}</b><span>${esc(x.name)}</span><time>${duration(x.seconds)}</time></button></li>`).join('')+'</ol>'
+}
+// Tapping a step in the flow chart changes its time or deletes it.
+function openStep(k){
+ const item=routine()?.items[k]
+ if(!item)return
+ const box=document.createElement('dialog')
+ box.className='stepBox'
+ box.innerHTML=`<h2>${k+1}. ${esc(item.name)}</h2>${timeInputs('step',item.seconds)}<button class="gold" data-act="save">Save time</button><button data-act="delete">Delete from routine</button><button class="plain" data-act="close">Cancel</button>`
+ box.querySelector('.saveTime').remove()
+ box.onclick=event=>{
+  const act=event.target.closest('button')?.dataset.act
+  if(!act)return
+  const items=routine()?.items,at=items?.indexOf(item)??-1
+  if(act!=='close'&&at>=0){
+   if(act==='save')item.seconds=pickedSeconds(box)
+   else items.splice(at,1)
+   saveLists(false)
+   const left=$('#flow').scrollLeft
+   showFlow()
+   $('#flow').scrollLeft=left
+   $('#addCount').textContent=items.length
+  }
+  box.close()
+ }
+ box.onclose=()=>box.remove()
+ document.body.append(box)
+ box.showModal()
 }
 function showFlow(){
  const box=$('#flow'),r=routine()

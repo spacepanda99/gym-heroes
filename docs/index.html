@@ -34,6 +34,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 <style>#music{border:1px solid #35608a;border-radius:10px;padding:10px;margin-bottom:12px}#music summary{cursor:pointer;font-weight:900;font-style:italic}#music form{display:grid;gap:8px;margin-top:10px}#playlists .row{margin-top:8px}#playlists .remove{flex:0 0 52px}#spotify iframe{width:100%;border:0;border-radius:12px;margin-top:10px}#spotify[hidden]{display:none}#openSpotify{color:#56ecff}#musicError{color:#ffad91}</style>
 <style>main section{overflow:clip}body{grid-template-columns:minmax(0,1fr)}main{min-width:0;justify-self:center}#panel{min-width:0}.flowBar{position:sticky;top:61px;z-index:3;background:#091629;border-bottom:1px solid #35608a;padding:8px 0}#flow{overflow-x:auto}#flow ol{display:flex;list-style:none;margin:0;padding:0 0 6px}#flow li{flex:0 0 118px;position:relative;margin-right:22px;border:1px solid cyan;border-radius:9px;padding:7px;text-align:center;background:#122846;font-size:13px}#flow li:not(:last-child)::after{content:'→';position:absolute;right:-19px;top:50%;translate:0 -50%;color:#56ecff;font-size:18px}#flow li b,#flow li span,#flow li time{display:block}#flow li time{color:#ffdf31;font-weight:900}.flowFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.flowFoot button{padding:8px 12px}.addTime{display:flex;gap:6px;width:100%;margin:8px 0}.addTime label{flex:1;min-width:0;margin:0}.addTime input{width:100%;padding:8px 4px;text-align:center}</style>
 <style>.homeRoutines{border:1px solid #42e6ff;border-radius:12px;background:#0d2440;padding:10px;margin:14px 0}.homeRoutines h2{margin:0 0 8px}.homeRoutine{display:flex;gap:8px;margin-bottom:8px}.homeRoutine .openRoutine{flex:1;text-align:left;overflow-wrap:anywhere}.homeRoutine .openRoutine small{margin:2px 0 0;font-style:normal}.homeRoutine .gold{flex:0 0 96px}.moreRoutines{display:block;width:100%;margin-bottom:8px}</style>
+<style>#flow li button{display:block;width:100%;height:100%;margin:0;padding:0;border:0;background:none;box-shadow:none;font:inherit;font-style:normal;color:inherit}#flow li button b{color:#56ecff}.stepBox{width:min(92vw,360px);background:#0d2440;color:white;border:1px solid cyan;border-radius:16px;text-align:center}.stepBox::backdrop{background:#050e1dcc}.stepBox>button{display:block;width:100%;margin-top:10px}</style>
 <main><div id="quickBar">
 <button id="goHome" onclick="go('Workout')" aria-label="Home"><svg width="19" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 11L12 2L22 11M5 9V21H10V14H14V21H19V9"/></svg><small>Home</small></button>
 <div id="players"></div>
@@ -107,7 +108,7 @@ section{padding:20px;min-width:0}button,select,input{font:inherit;color:white;ba
 .presence{display:block;width:94%;margin:12px auto;padding:10px;border:1px solid #547497;background:#10203c;color:#c5d7ec;text-align:center;border-radius:10px;font-weight:800}
 .presence[data-live=online]{color:#58ffce;border-color:#39e9bd;background:#083427}
 </style>
-<script src="./peer.js?v=ba4720964df6c3e"></script><script src="./presence.js?v=ba4720964df6c3e"></script><script src="./art.js?v=ba4720964df6c3e"></script><script src="./equipment.js?v=ba4720964df6c3e"></script><script src="./routines.js?v=ba4720964df6c3e"></script><script src="./music.js?v=ba4720964df6c3e"></script><script src="./seed.js?v=ba4720964df6c3e"></script><script type="module">import * as game from "./game.js?v=ba4720964df6c3e"; Object.assign(window,game);boot()</script><script>
+<script src="./peer.js?v=9d292a8cb9c918c"></script><script src="./presence.js?v=9d292a8cb9c918c"></script><script src="./art.js?v=9d292a8cb9c918c"></script><script src="./equipment.js?v=9d292a8cb9c918c"></script><script src="./routines.js?v=9d292a8cb9c918c"></script><script src="./music.js?v=9d292a8cb9c918c"></script><script src="./seed.js?v=9d292a8cb9c918c"></script><script type="module">import * as game from "./game.js?v=9d292a8cb9c918c"; Object.assign(window,game);boot()</script><script>
 const $=q=>document.querySelector(q),names=['Mike','Vickie'],panel=$('#panel')
 let [key,who]=location.hash.slice(1).split('/')
 if(!/^[a-f0-9]{32}$/.test(key))key=localStorage.gymHeroesRoom||Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
@@ -179,7 +180,7 @@ function cue(msg){
  if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(msg))
  if(sound&&audio){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.connect(g);g.connect(audio.destination);o.frequency.value=300;o.frequency.exponentialRampToValueAtTime(1050,t+.18);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.31)}
 }
-const installedRelease='ba4720964df6c3e'
+const installedRelease='9d292a8cb9c918c'
 let refreshing=false
 function readyForUpdate(remote,local,screen,active,queued,resting){
  return remote && remote!==local && !active && !queued && !resting &&
