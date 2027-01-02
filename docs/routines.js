@@ -233,7 +233,11 @@ function toggleHomeRoutines(){allOnHome=!allOnHome;render()}
 function homeRoutines(){
  const sorted=[...myLists()].sort((a,b)=>timesUsed(b)-timesUsed(a))
  const more=sorted.length-3
- return '<div class="homeRoutines"><h2>Battle plans</h2>'+sorted.slice(0,allOnHome?sorted.length:3).map(r=>`<div class="homeRoutine"><button class="openRoutine" onclick="editRoutine('${r.id}')">${esc(r.name)}<small>${r.items.length} exercises · ${total(r.items)}</small></button><button class="gold" aria-label="Start ${attr(r.name)}" onclick="startRoutine('${r.id}')">▶ Start</button><div class="planActions"><button onclick="editRoutine('${r.id}')">Edit</button><button onclick="deleteRoutine('${r.id}')">Delete</button></div></div>`).join('')+
+ return '<div class="homeRoutines"><h2>Battle plans</h2>'+sorted.slice(0,allOnHome?sorted.length:3).map(r=>`<div class="homeRoutine"><div class="planTitle">
+ <button class="openRoutine" onclick="editRoutine('${r.id}')">${esc(r.name)}</button>
+ <button class="planIcon" aria-label="Edit ${attr(r.name)}" title="Edit" onclick="editRoutine('${r.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l4 4M3 21l5-1L21 7a2 2 0 000-3l-1-1a2 2 0 00-3 0L4 16z"/></svg></button>
+ <button class="planIcon removePlan" aria-label="Delete ${attr(r.name)}" title="Delete" onclick="deleteRoutine('${r.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
+ <small>${r.items.length} exercises · ${total(r.items)}</small></div><button class="gold" aria-label="Start ${attr(r.name)}" onclick="startRoutine('${r.id}')">▶ Start</button></div>`).join('')+
  (more>0?`<button class="moreRoutines" aria-expanded="${allOnHome}" onclick="toggleHomeRoutines()">${allOnHome?'▲ Show less':'▼ '+more+' more'}</button>`:'')+
  btn('+ Create routine','createRoutine()','plain')+'</div>'
 }
